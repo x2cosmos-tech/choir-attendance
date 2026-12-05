@@ -4,44 +4,134 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>성가대 출결관리 앱</title>
+  <script>
+    (function () {
+      var ua = navigator.userAgent || '';
+      var isKakao = /KAKAOTALK/i.test(ua);
+      if (!isKakao) return;
+
+      var targetUrl = location.href;
+      var isAndroid = /Android/i.test(ua);
+      var isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+      if (isAndroid) {
+        var noScheme = targetUrl.replace(/^https?:\/\//i, '');
+        var intentUrl =
+          'intent://' +
+          noScheme +
+          '#Intent;scheme=https;package=com.android.chrome;end';
+        location.replace(intentUrl);
+      } else if (isIOS) {
+        location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(targetUrl);
+      }
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    /* 가로 스크롤 시 고정 열 스타일 */
+    .sticky-col-header {
+      position: sticky;
+      z-index: 20;
+      background-color: #f8fafc;
+    }
+    .sticky-col-cell {
+      position: sticky;
+      z-index: 10;
+      background-color: #ffffff;
+    }
+    tr:hover .sticky-col-cell {
+      background-color: #f8fafc;
+    }
+    .sticky-name-shadow {
+      box-shadow: 2px 0 5px -2px rgba(15, 23, 42, 0.14);
+    }
+
+    /* 화면에서는 숨기고 인쇄 시에만 정확히 출력되는 전용 시트 */
+    #printSheetArea {
+      display: none;
+    }
+
     /* 인쇄 및 PDF 저장 시 화면 제어 */
     @media print {
-      body {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      html, body {
         background: #ffffff !important;
         color: #0f172a !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
         overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
-      .no-print,
-      header,
-      #loginGateModal,
-      #addDateColModal,
-      #memberModal,
-      #toastBox {
+      body > *:not(#printSheetArea) {
         display: none !important;
       }
-      section.hidden:not(.print-active) {
-        display: none !important;
-      }
-      section.print-active {
+      #printSheetArea {
         display: block !important;
         visibility: visible !important;
+        position: static !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
       }
-      table {
+      #printSheetArea h1 {
+        font-size: 16pt !important;
+        font-weight: 800 !important;
+        margin: 0 0 4pt 0 !important;
+        color: #0f172a !important;
+      }
+      #printSheetArea .print-meta {
+        font-size: 9pt !important;
+        color: #475569 !important;
+        margin-bottom: 10pt !important;
+      }
+      #printSheetArea table {
         width: 100% !important;
         border-collapse: collapse !important;
-        font-size: 11px !important;
+        font-size: 9pt !important;
       }
-      th, td {
+      #printSheetArea th {
+        background-color: #f1f5f9 !important;
+        color: #0f172a !important;
+        font-weight: 700 !important;
+        border: 1px solid #94a3b8 !important;
+        padding: 5px 6px !important;
+        text-align: center !important;
+        white-space: nowrap !important;
+      }
+      #printSheetArea td {
         border: 1px solid #cbd5e1 !important;
         padding: 4px 6px !important;
-        break-inside: avoid;
+        color: #0f172a !important;
+        white-space: nowrap !important;
+        break-inside: avoid !important;
       }
     }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <!-- 카카오톡 인앱 브라우저 접속 시 외부 브라우저 안내 배너 -->
+  <div id="kakaoExternalBanner" class="hidden bg-amber-50 border-b border-amber-200 px-3 py-2.5 no-print">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="text-amber-900 font-semibold">
+        📱 카카오톡 내부 브라우저입니다. <strong>외부 브라우저(크롬/사파리)</strong>로 열어야 인쇄·다운로드·저장이 안정적으로 작동합니다.
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="openExternalBrowserBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700 transition">
+          외부 브라우저로 열기
+        </button>
+        <button id="copyPageUrlBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white text-amber-900 border border-amber-300 font-semibold hover:bg-amber-100 transition">
+          주소 복사
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- 상단 헤더 -->
   <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
@@ -92,18 +182,19 @@
   <main id="appMainContainer" class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-6">
     <!-- 1. 메인 화면 -->
     <section id="viewMain" class="space-y-6">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm flex items-center justify-between gap-4">
         <div>
           <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">출결·단원·통계 통합</span>
           <h1 id="mainWelcomeTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">호산나 성가대 출결관리</h1>
-          <p class="text-sm text-slate-600 mt-1">원하는 단원 구분을 선택해 출석(O)을 체크하거나, 엑셀(.xls)·PDF/인쇄 및 DB 관리를 진행하세요.</p>
+          <p class="text-sm text-slate-600 mt-1">원하는 단원 구분을 선택해 출석(O)을 체크하거나, 인쇄 아이콘에서 프린터·XLS·PDF·JPG를 선택하세요.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="mainPrintBtn" type="button" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">
-            PDF / 인쇄
-          </button>
-          <button id="mainXlsBtn" type="button" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
-            .XLS 저장
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="mainPrintIconBtn" type="button" aria-label="인쇄 및 내보내기 메뉴" title="인쇄 / XLS / PDF / JPG" class="w-11 h-11 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
           </button>
         </div>
       </div>
@@ -194,11 +285,12 @@
           </div>
 
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button id="attPrintBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900 transition">
-              PDF / A4 인쇄
-            </button>
-            <button id="attXlsBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">
-              .XLS 다운로드
+            <button id="attPrintIconBtn" type="button" aria-label="인쇄 및 내보내기 메뉴" title="인쇄 / XLS / PDF / JPG" class="w-9 h-9 rounded-xl bg-slate-800 text-white hover:bg-slate-900 transition flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+              </svg>
             </button>
           </div>
         </div>
@@ -221,11 +313,12 @@
         <div class="flex items-center gap-2 flex-wrap no-print">
           <select id="statsYearSelect" class="px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 border border-slate-200"></select>
           <select id="statsMonthSelect" class="px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 border border-slate-200"></select>
-          <button id="statsPrintBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900 transition">
-            PDF / 인쇄
-          </button>
-          <button id="statsXlsBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">
-            .XLS 저장
+          <button id="statsPrintIconBtn" type="button" aria-label="인쇄 및 내보내기 메뉴" title="인쇄 / XLS / PDF / JPG" class="w-9 h-9 rounded-xl bg-slate-800 text-white hover:bg-slate-900 transition flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
           </button>
         </div>
       </div>
@@ -242,18 +335,19 @@
             </button>
             <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">성가대 DB 명단 관리</h2>
           </div>
-          <p class="text-xs text-slate-500 mt-1">입력 또는 선택 즉시 자동 저장됩니다(별도 저장 버튼 없음).</p>
+          <p class="text-xs text-slate-500 mt-1">입력 또는 선택 즉시 자동 저장되며, 좌측 이름 열은 가로 스크롤 시 고정됩니다.</p>
         </div>
 
         <div class="flex items-center gap-2 flex-wrap no-print">
           <button id="openAddMemberModalBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">
             + 새 단원 등록
           </button>
-          <button id="dbPrintBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900 transition">
-            PDF / 인쇄
-          </button>
-          <button id="dbXlsBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">
-            .XLS 저장
+          <button id="dbPrintIconBtn" type="button" aria-label="인쇄 및 내보내기 메뉴" title="인쇄 / XLS / PDF / JPG" class="w-9 h-9 rounded-xl bg-slate-800 text-white hover:bg-slate-900 transition flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
           </button>
         </div>
       </div>
@@ -273,6 +367,29 @@
     </section>
   </main>
 
+  <!-- 인쇄 전용 시트 (프린터 인쇄 시 백지 없이 표를 100% 정확하게 출력) -->
+  <div id="printSheetArea" aria-hidden="true"></div>
+
+  <!-- 인쇄 아이콘 팝업 메뉴 (프린터 / XLS / PDF / JPG) -->
+  <div id="printActionMenu" class="hidden fixed z-50 w-52 rounded-2xl bg-white border border-slate-200 shadow-2xl p-1.5 space-y-1 no-print" role="menu" aria-label="인쇄 및 파일 저장 메뉴">
+    <button id="menuActionPrinter" type="button" role="menuitem" class="w-full px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm font-bold text-slate-800 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2.5 transition">
+      <span>🖨️</span>
+      <span>프린터 (인쇄)</span>
+    </button>
+    <button id="menuActionXls" type="button" role="menuitem" class="w-full px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm font-bold text-slate-800 hover:bg-emerald-50 hover:text-emerald-700 flex items-center gap-2.5 transition">
+      <span>📊</span>
+      <span>XLS 파일 저장</span>
+    </button>
+    <button id="menuActionPdf" type="button" role="menuitem" class="w-full px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm font-bold text-slate-800 hover:bg-rose-50 hover:text-rose-700 flex items-center gap-2.5 transition">
+      <span>📄</span>
+      <span>PDF 파일 저장</span>
+    </button>
+    <button id="menuActionJpg" type="button" role="menuitem" class="w-full px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm font-bold text-slate-800 hover:bg-amber-50 hover:text-amber-700 flex items-center gap-2.5 transition">
+      <span>🖼️</span>
+      <span>JPG 이미지 저장</span>
+    </button>
+  </div>
+
   <!-- 로그인 게이트 모달 -->
   <div id="loginGateModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-4">
@@ -285,11 +402,18 @@
       <form id="loginForm" class="space-y-3">
         <div>
           <label for="loginIdInput" class="block text-xs font-bold text-slate-700 mb-1">아이디 (ID)</label>
-          <input id="loginIdInput" type="text" required autocomplete="username" placeholder="아이디 입력" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="loginIdInput" type="text" required value="hosanna" autocomplete="username" placeholder="아이디 입력" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div>
           <label for="loginPwInput" class="block text-xs font-bold text-slate-700 mb-1">비밀번호 (PW)</label>
           <input id="loginPwInput" type="password" required autocomplete="current-password" placeholder="비밀번호 입력" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex items-center justify-between">
+          <label for="rememberIdCheckbox" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+            <input id="rememberIdCheckbox" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>아이디 저장</span>
+          </label>
+          <span class="text-[11px] text-slate-400">기본 ID: hosanna</span>
         </div>
         <p id="loginErrorMsg" class="text-xs font-semibold text-rose-600 hidden"></p>
         <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition">
@@ -418,6 +542,7 @@
     // =========================================================================
     const STORAGE_KEY = 'choir_attendance_state_v2';
     const SESSION_AUTH_KEY = 'choir_attendance_session_v2';
+    const REMEMBER_ID_KEY = 'choir_attendance_remember_id_v1';
 
     const DEFAULT_CREDENTIALS = {
       sharedId: 'hosanna',
@@ -479,6 +604,26 @@
       }, 2400);
     }
 
+    function openInExternalBrowser() {
+      const targetUrl = location.href;
+      const ua = navigator.userAgent || '';
+      if (/Android/i.test(ua)) {
+        const noScheme = targetUrl.replace(/^https?:\/\//i, '');
+        location.href = 'intent://' + noScheme + '#Intent;scheme=https;package=com.android.chrome;end';
+      } else if (/iPhone|iPad|iPod/i.test(ua)) {
+        location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(targetUrl);
+      } else {
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function initKakaoBrowserHelper() {
+      const ua = navigator.userAgent || '';
+      if (/KAKAOTALK/i.test(ua)) {
+        document.getElementById('kakaoExternalBanner')?.classList.remove('hidden');
+      }
+    }
+
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -518,8 +663,51 @@
     }
 
     // =========================================================================
-    // 인증 / 로그인 및 관리자 전용 컨트롤 제어
+    // 아이디 저장 / 로그인 및 관리자 전용 컨트롤 제어
     // =========================================================================
+    function applyRememberedLoginId() {
+      const idInput = document.getElementById('loginIdInput');
+      const rememberChk = document.getElementById('rememberIdCheckbox');
+      if (!idInput || !rememberChk) return;
+
+      const defaultId = (state.credentials && state.credentials.sharedId) || DEFAULT_CREDENTIALS.sharedId;
+      try {
+        const raw = localStorage.getItem(REMEMBER_ID_KEY);
+        if (!raw) {
+          rememberChk.checked = true;
+          idInput.value = defaultId;
+          return;
+        }
+        const saved = JSON.parse(raw);
+        if (saved && saved.enabled === false) {
+          rememberChk.checked = false;
+          idInput.value = defaultId;
+        } else {
+          rememberChk.checked = true;
+          idInput.value = (saved && saved.id) ? saved.id : defaultId;
+        }
+      } catch (_) {
+        rememberChk.checked = true;
+        idInput.value = defaultId;
+      }
+    }
+
+    function saveRememberedLoginId(idValue, isChecked) {
+      try {
+        if (isChecked) {
+          localStorage.setItem(REMEMBER_ID_KEY, JSON.stringify({
+            enabled: true,
+            id: idValue || DEFAULT_CREDENTIALS.sharedId
+          }));
+        } else {
+          localStorage.setItem(REMEMBER_ID_KEY, JSON.stringify({
+            enabled: false,
+            id: ''
+          }));
+        }
+      } catch (_) {}
+    }
+
     function getSessionRole() {
       try {
         const raw = sessionStorage.getItem(SESSION_AUTH_KEY);
@@ -561,6 +749,7 @@
       const modal = document.getElementById('loginGateModal');
       const label = document.getElementById('authStatusLabel');
       if (!role) {
+        applyRememberedLoginId();
         modal?.classList.remove('hidden');
         if (label) label.textContent = '로그인이 필요합니다';
       } else {
@@ -679,6 +868,7 @@
     }
 
     function setView(viewName, memberType = null) {
+      closePrintActionMenu();
       state.currentView = viewName;
       if (memberType) state.activeMemberType = memberType;
       saveState();
@@ -935,6 +1125,8 @@
       const presentPx = Math.max(56, presentMax * 10 + 14);
       const absentPx = Math.max(56, absentMax * 10 + 14);
 
+      const nameLeftPx = 0;
+
       const honorariumHeaders = isHonorarium ? `
         <th class="px-2 py-2.5 text-left font-bold text-slate-700 border-b border-slate-200 whitespace-nowrap">분류</th>
         <th class="px-2 py-2.5 text-right font-bold text-slate-700 border-b border-slate-200 whitespace-nowrap">사례비</th>
@@ -977,9 +1169,9 @@
 
         return `
           <tr class="hover:bg-slate-50/80">
+            <td style="left:${nameLeftPx}px;min-width:${namePx}px;width:${namePx}px;" class="sticky-col-cell sticky-name-shadow px-2 py-2 text-xs sm:text-sm font-bold text-slate-900 border-b border-slate-100 whitespace-nowrap">${escapeHtml(m.name)}</td>
             <td style="min-width:${choirPx}px;width:${choirPx}px;" class="px-2 py-2 text-xs text-slate-700 border-b border-slate-100 whitespace-nowrap">${escapeHtml(m.choir || state.currentChoir)}</td>
             <td style="min-width:${partPx}px;width:${partPx}px;" class="px-2 py-2 text-xs font-semibold text-slate-700 border-b border-slate-100 whitespace-nowrap">${escapeHtml(m.part || '-')}</td>
-            <td style="min-width:${namePx}px;width:${namePx}px;" class="px-2 py-2 text-xs sm:text-sm font-bold text-slate-900 border-b border-slate-100 whitespace-nowrap">${escapeHtml(m.name)}</td>
             <td style="min-width:${phonePx}px;width:${phonePx}px;" class="px-2 py-2 text-xs text-slate-600 border-b border-slate-100 whitespace-nowrap">${escapeHtml(m.phone || '-')}</td>
             ${honorariumCells}
             ${dateCells}
@@ -998,9 +1190,9 @@
           <table class="border-collapse w-full" style="table-layout:auto;">
             <thead class="bg-slate-50 text-xs">
               <tr>
+                <th style="left:${nameLeftPx}px;min-width:${namePx}px;width:${namePx}px;" class="sticky-col-header sticky-name-shadow px-2 py-2.5 text-left font-bold text-slate-700 border-b border-slate-200 whitespace-nowrap">이름</th>
                 <th style="min-width:${choirPx}px;width:${choirPx}px;" class="px-2 py-2.5 text-left font-bold text-slate-700 border-b border-slate-200 whitespace-nowrap">찬양대</th>
                 <th style="min-width:${partPx}px;width:${partPx}px;" class="px-2 py-2.5 text-left font-bold text-slate-700 border-b border-slate-200 whitespace-nowrap">파트</th>
-                <th style="min-width:${namePx}px;width:${namePx}px;" class="px-2 py-2.5 text-left font-bold text-slate-700 border-b border-slate-200 whitespace-nowrap">이름</th>
                 <th style="min-width:${phonePx}px;width:${phonePx}px;" class="px-2 py-2.5 text-left font-bold text-slate-700 border-b border-slate-200 whitespace-nowrap">연락처</th>
                 ${honorariumHeaders}
                 ${dateHeaders}
@@ -1122,7 +1314,7 @@
     }
 
     // =========================================================================
-    // DB 관리 화면 렌더링 및 즉시 저장
+    // DB 관리 화면 렌더링 및 즉시 저장 (이름 열 좌측 고정)
     // =========================================================================
     function renderDbScreen() {
       document.querySelectorAll('.db-filter-btn').forEach(btn => {
@@ -1148,6 +1340,9 @@
 
       const bodyHtml = filtered.map(m => `
         <tr data-db-row-id="${escapeHtml(m.id)}" class="hover:bg-slate-50">
+          <td style="left:0px;min-width:112px;width:112px;" class="sticky-col-cell sticky-name-shadow px-2 py-1.5 border-b border-slate-100">
+            <input type="text" data-field="name" value="${escapeHtml(m.name)}" class="db-inline-input w-24 px-2 py-1 rounded border border-slate-200 text-xs font-bold bg-white" />
+          </td>
           <td class="px-2 py-1.5 border-b border-slate-100">
             <input type="text" data-field="choir" value="${escapeHtml(m.choir || state.currentChoir)}" class="db-inline-input w-20 px-2 py-1 rounded border border-slate-200 text-xs" />
           </td>
@@ -1155,9 +1350,6 @@
             <select data-field="part" class="db-inline-select px-2 py-1 rounded border border-slate-200 text-xs bg-white">
               ${['소프라노', '알토', '테너', '베이스', '반주', '기타'].map(p => `<option value="${p}" ${m.part === p ? 'selected' : ''}>${p}</option>`).join('')}
             </select>
-          </td>
-          <td class="px-2 py-1.5 border-b border-slate-100">
-            <input type="text" data-field="name" value="${escapeHtml(m.name)}" class="db-inline-input w-24 px-2 py-1 rounded border border-slate-200 text-xs font-bold" />
           </td>
           <td class="px-2 py-1.5 border-b border-slate-100">
             <input type="text" data-field="phone" value="${escapeHtml(m.phone || '')}" class="db-inline-input w-32 px-2 py-1 rounded border border-slate-200 text-xs" />
@@ -1194,17 +1386,17 @@
         <table class="w-full border-collapse">
           <thead class="bg-slate-50 text-xs">
             <tr>
-              <th class="px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200">찬양대</th>
-              <th class="px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200">파트</th>
-              <th class="px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200">이름</th>
-              <th class="px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200">연락처</th>
-              <th class="px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200">구분</th>
-              <th class="px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200">분류</th>
-              <th class="px-2 py-2 text-right font-bold text-slate-700 border-b border-slate-200">사례비</th>
-              <th class="px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200">은행명</th>
-              <th class="px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200">계좌번호</th>
-              <th class="px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200">비고</th>
-              <th class="px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200">관리</th>
+              <th style="left:0px;min-width:112px;width:112px;" class="sticky-col-header sticky-name-shadow px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200 whitespace-nowrap">이름</th>
+              <th class="px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200 whitespace-nowrap">찬양대</th>
+              <th class="px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200 whitespace-nowrap">파트</th>
+              <th class="px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200 whitespace-nowrap">연락처</th>
+              <th class="px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200 whitespace-nowrap">구분</th>
+              <th class="px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200 whitespace-nowrap">분류</th>
+              <th class="px-2 py-2 text-right font-bold text-slate-700 border-b border-slate-200 whitespace-nowrap">사례비</th>
+              <th class="px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200 whitespace-nowrap">은행명</th>
+              <th class="px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200 whitespace-nowrap">계좌번호</th>
+              <th class="px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200 whitespace-nowrap">비고</th>
+              <th class="px-2 py-2 text-left font-bold text-slate-700 border-b border-slate-200 whitespace-nowrap">관리</th>
             </tr>
           </thead>
           <tbody>${bodyHtml || '<tr><td colspan="11" class="px-4 py-8 text-center text-sm text-slate-500">일치하는 단원이 없습니다.</td></tr>'}</tbody>
@@ -1269,106 +1461,360 @@
     }
 
     // =========================================================================
-    // 프린트 및 .XLS 내보내기
+    // 통합 인쇄 아이콘 팝업 메뉴 및 파일 생성(프린터 / XLS / PDF / JPG)
     // =========================================================================
-    function triggerPrintForCurrentView() {
-      if (state.currentView === 'GENERAL' || state.currentView === 'HONORARIUM') {
-        const prevMode = state.attendanceMode;
-        if (prevMode === 'VERTICAL') {
-          state.attendanceMode = 'TABLE';
-          renderAttendanceScreen();
-          setTimeout(() => {
-            window.print();
-            state.attendanceMode = 'VERTICAL';
-            renderAttendanceScreen();
-          }, 80);
-          return;
-        }
+    function getBaseExportFileName() {
+      const year = Number(state.selectedYear);
+      const month = Number(state.selectedMonth);
+      const mm = String(month).padStart(2, '0');
+      if (state.currentView === 'DB') {
+        return `${state.currentChoir}_DB명단_${year}-${mm}`;
       }
-      window.print();
+      if (state.currentView === 'STATS') {
+        return `${state.currentChoir}_출결통계_${year}-${mm}`;
+      }
+      if (state.currentView === 'MAIN') {
+        return `${state.currentChoir}_전체출석부_${year}-${mm}`;
+      }
+      const isHonorarium = state.currentView === 'HONORARIUM' || state.activeMemberType === 'HONORARIUM';
+      return `${state.currentChoir}_${isHonorarium ? '사례단원' : '일반단원'}_${year}-${mm}`;
     }
 
-    function downloadXlsForCurrentView() {
+    function getCurrentReportTitle() {
+      const year = Number(state.selectedYear);
+      const month = Number(state.selectedMonth);
+      if (state.currentView === 'DB') {
+        return `${state.currentChoir} 성가대 DB 명단 (${year}년 ${month}월)`;
+      }
+      if (state.currentView === 'STATS') {
+        return `${state.currentChoir} 성가대 출결 통계 (${year}년 ${month}월)`;
+      }
+      if (state.currentView === 'MAIN') {
+        return `${state.currentChoir} 성가대 전체 출석부 (${year}년 ${month}월)`;
+      }
+      const isHonorarium = state.currentView === 'HONORARIUM' || state.activeMemberType === 'HONORARIUM';
+      return `${state.currentChoir} ${isHonorarium ? '사례단원' : '일반단원'} 출석부 (${year}년 ${month}월)`;
+    }
+
+    function buildCurrentReportTableRows() {
       const year = Number(state.selectedYear);
       const month = Number(state.selectedMonth);
       const dateCols = getMonthDateColumns(year, month);
       const members = getChoirMembers();
 
-      let rowsHtml = '';
       if (state.currentView === 'STATS') {
         const parts = ['소프라노', '알토', '테너', '베이스', '반주', '기타'];
-        rowsHtml = `
-          <tr><th>파트</th><th>인원</th><th>출석</th><th>결석</th></tr>
-          ${parts.map(p => {
-            const pMembers = members.filter(m => m.part === p);
-            const pPresent = pMembers.reduce((s, m) => s + calcMemberCounts(m.id, dateCols, year, month).present, 0);
-            const pAbsent = pMembers.reduce((s, m) => s + calcMemberCounts(m.id, dateCols, year, month).absent, 0);
-            return `<tr><td>${escapeHtml(p)}</td><td>${pMembers.length}</td><td>${pPresent}</td><td>${pAbsent}</td></tr>`;
-          }).join('')}
-        `;
-      } else if (state.currentView === 'DB') {
-        rowsHtml = `
-          <tr><th>찬양대</th><th>파트</th><th>이름</th><th>연락처</th><th>구분</th><th>분류</th><th>사례비</th><th>은행명</th><th>계좌번호</th><th>비고</th></tr>
-          ${members.map(m => `
-            <tr>
-              <td>${escapeHtml(m.choir || state.currentChoir)}</td>
-              <td>${escapeHtml(m.part || '')}</td>
-              <td>${escapeHtml(m.name)}</td>
-              <td>${escapeHtml(m.phone || '')}</td>
-              <td>${m.category === 'HONORARIUM' ? '사례단원' : '일반단원'}</td>
-              <td>${escapeHtml(m.role || '')}</td>
-              <td>${Number(m.fee || 0)}</td>
-              <td>${escapeHtml(m.bank || '')}</td>
-              <td>${escapeHtml(m.account || '')}</td>
-              <td>${escapeHtml(m.note || '')}</td>
-            </tr>
-          `).join('')}
-        `;
-      } else {
-        const isHonorarium = state.currentView === 'HONORARIUM' || state.activeMemberType === 'HONORARIUM';
-        const targetMembers = members.filter(m => isHonorarium ? m.category === 'HONORARIUM' : m.category !== 'HONORARIUM');
-        rowsHtml = `
-          <tr>
-            <th>찬양대</th><th>파트</th><th>이름</th><th>연락처</th>
-            ${isHonorarium ? '<th>분류</th><th>사례비</th><th>은행명</th><th>계좌번호</th>' : ''}
-            ${dateCols.map(c => `<th>${escapeHtml(c.colLabel || c.label)}</th>`).join('')}
-            <th>출석회수</th><th>결석회수</th>
-          </tr>
-          ${targetMembers.map(m => {
-            const cnt = calcMemberCounts(m.id, dateCols, year, month);
-            return `
-              <tr>
-                <td>${escapeHtml(m.choir || state.currentChoir)}</td>
-                <td>${escapeHtml(m.part || '')}</td>
-                <td>${escapeHtml(m.name)}</td>
-                <td>${escapeHtml(m.phone || '')}</td>
-                ${isHonorarium ? `<td>${escapeHtml(m.role || '')}</td><td>${Number(m.fee || 0)}</td><td>${escapeHtml(m.bank || '')}</td><td>${escapeHtml(m.account || '')}</td>` : ''}
-                ${dateCols.map(c => `<td>${isPresentMark(state.attendance[getAttendanceKey(m.id, c.id)]) ? 'O' : ''}</td>`).join('')}
-                <td>${cnt.present}</td>
-                <td>${cnt.absent}</td>
-              </tr>
-            `;
-          }).join('')}
-        `;
+        const headers = ['파트', '인원', '출석', '결석'];
+        const rows = parts.map(p => {
+          const pMembers = members.filter(m => m.part === p);
+          const pPresent = pMembers.reduce((s, m) => s + calcMemberCounts(m.id, dateCols, year, month).present, 0);
+          const pAbsent = pMembers.reduce((s, m) => s + calcMemberCounts(m.id, dateCols, year, month).absent, 0);
+          return [p, `${pMembers.length}명`, String(pPresent), String(pAbsent)];
+        });
+        return { headers, rows };
       }
+
+      if (state.currentView === 'DB') {
+        const headers = ['이름', '찬양대', '파트', '연락처', '구분', '분류', '사례비', '은행명', '계좌번호', '비고'];
+        const rows = members.map(m => [
+          m.name || '',
+          m.choir || state.currentChoir,
+          m.part || '',
+          m.phone || '',
+          m.category === 'HONORARIUM' ? '사례단원' : '일반단원',
+          m.role || '',
+          String(Number(m.fee || 0)),
+          m.bank || '',
+          m.account || '',
+          m.note || ''
+        ]);
+        return { headers, rows };
+      }
+
+      const isMain = state.currentView === 'MAIN';
+      const isHonorarium = state.currentView === 'HONORARIUM' || state.activeMemberType === 'HONORARIUM';
+      const targetMembers = isMain
+        ? members
+        : members.filter(m => (isHonorarium ? m.category === 'HONORARIUM' : m.category !== 'HONORARIUM'));
+
+      const headers = [
+        '이름',
+        '찬양대',
+        '파트',
+        '연락처',
+        ...(isMain ? ['구분'] : []),
+        ...(!isMain && isHonorarium ? ['분류', '사례비', '은행명', '계좌번호'] : []),
+        ...dateCols.map(c => c.colLabel || c.label),
+        '출석회수',
+        '결석회수'
+      ];
+
+      const rows = targetMembers.map(m => {
+        const cnt = calcMemberCounts(m.id, dateCols, year, month);
+        return [
+          m.name || '',
+          m.choir || state.currentChoir,
+          m.part || '',
+          m.phone || '',
+          ...(isMain ? [m.category === 'HONORARIUM' ? '사례단원' : '일반단원'] : []),
+          ...(!isMain && isHonorarium ? [m.role || '', String(Number(m.fee || 0)), m.bank || '', m.account || ''] : []),
+          ...dateCols.map(c => (isPresentMark(state.attendance[getAttendanceKey(m.id, c.id)]) ? 'O' : '')),
+          String(cnt.present),
+          String(cnt.absent)
+        ];
+      });
+
+      return { headers, rows };
+    }
+
+    function renderPrintSheetArea() {
+      const sheet = document.getElementById('printSheetArea');
+      if (!sheet) return;
+      const titleText = getCurrentReportTitle();
+      const { headers, rows } = buildCurrentReportTableRows();
+      const printedAt = new Date().toLocaleString('ko-KR');
+
+      const headHtml = `<tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
+      const bodyHtml = rows.length > 0
+        ? rows.map(r => `<tr>${r.map(cell => `<td style="text-align:${cell === 'O' || /^\d+$/.test(cell) ? 'center' : 'left'};font-weight:${cell === 'O' ? '700' : '400'};">${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')
+        : `<tr><td colspan="${Math.max(1, headers.length)}" style="text-align:center;padding:16px;">출력할 데이터가 없습니다.</td></tr>`;
+
+      sheet.innerHTML = `
+        <h1>${escapeHtml(titleText)}</h1>
+        <div class="print-meta">출력일시: ${escapeHtml(printedAt)} · 총 ${rows.length}건</div>
+        <table>
+          <thead>${headHtml}</thead>
+          <tbody>${bodyHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function openPrintActionMenu(anchorBtn) {
+      const menu = document.getElementById('printActionMenu');
+      if (!menu || !anchorBtn) return;
+
+      const isSameAnchor = menu.dataset.anchorId === anchorBtn.id && !menu.classList.contains('hidden');
+      closePrintActionMenu();
+      if (isSameAnchor) return;
+
+      menu.dataset.anchorId = anchorBtn.id;
+      menu.classList.remove('hidden');
+
+      const rect = anchorBtn.getBoundingClientRect();
+      const menuWidth = 208;
+      const margin = 12;
+      let left = rect.right - menuWidth;
+      if (left < margin) left = margin;
+      if (left + menuWidth > window.innerWidth - margin) {
+        left = window.innerWidth - menuWidth - margin;
+      }
+
+      let top = rect.bottom + 8;
+      const menuHeight = menu.offsetHeight || 180;
+      if (top + menuHeight > window.innerHeight - margin) {
+        top = Math.max(margin, rect.top - menuHeight - 8);
+      }
+
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
+    }
+
+    function closePrintActionMenu() {
+      const menu = document.getElementById('printActionMenu');
+      if (!menu) return;
+      menu.classList.add('hidden');
+      menu.dataset.anchorId = '';
+    }
+
+    function triggerPrinterPrint() {
+      closePrintActionMenu();
+      renderPrintSheetArea();
+      setTimeout(() => {
+        try {
+          window.focus();
+          window.print();
+        } catch (err) {
+          console.error('인쇄 호출 오류:', err);
+          showToast('이 브라우저에서 인쇄 창을 열 수 없습니다. PDF 파일 저장을 이용해 주세요.');
+        }
+      }, 60);
+    }
+
+    function downloadXlsFile() {
+      closePrintActionMenu();
+      const { headers, rows } = buildCurrentReportTableRows();
+      const headHtml = `<tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
+      const bodyHtml = rows.map(r => `<tr>${r.map(cell => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('');
 
       const xlsContent = `
         <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
         <head><meta charset="UTF-8" /></head>
-        <body><table border="1">${rowsHtml}</table></body>
+        <body><table border="1">${headHtml}${bodyHtml}</table></body>
         </html>
       `;
 
       const blob = new Blob([xlsContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${state.currentChoir}_${year}-${String(month).padStart(2, '0')}_출결.xls`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('.XLS 파일이 저장되었습니다.');
+      triggerBlobDownload(blob, `${getBaseExportFileName()}.xls`);
+      showToast('XLS 파일이 다운로드 폴더에 저장되었습니다.');
+    }
+
+    function renderReportToCanvas() {
+      const titleText = getCurrentReportTitle();
+      const { headers, rows } = buildCurrentReportTableRows();
+
+      const colCount = Math.max(1, headers.length);
+      const colW = 140;
+      const padX = 32;
+      const padY = 32;
+      const titleH = 48;
+      const rowH = 36;
+      const width = Math.max(840, padX * 2 + colCount * colW);
+      const height = Math.max(360, padY * 2 + titleH + (rows.length + 1) * rowH);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return null;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(titleText, padX, padY + titleH / 2 - 4);
+
+      const tableTop = padY + titleH;
+      const tableW = colCount * colW;
+
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(padX, tableTop, tableW, rowH);
+
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1;
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillStyle = '#1e293b';
+
+      headers.forEach((h, idx) => {
+        const x = padX + idx * colW;
+        ctx.strokeRect(x, tableTop, colW, rowH);
+        ctx.fillText(String(h), x + 8, tableTop + rowH / 2);
+      });
+
+      ctx.font = '14px sans-serif';
+      rows.forEach((r, rIdx) => {
+        const y = tableTop + (rIdx + 1) * rowH;
+        if (rIdx % 2 === 1) {
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(padX, y, tableW, rowH);
+        }
+        r.forEach((cell, cIdx) => {
+          const x = padX + cIdx * colW;
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.strokeRect(x, y, colW, rowH);
+          ctx.fillStyle = cell === 'O' ? '#4338ca' : '#0f172a';
+          ctx.fillText(String(cell), x + 8, y + rowH / 2);
+        });
+      });
+
+      return canvas;
+    }
+
+    function downloadPdfFile() {
+      closePrintActionMenu();
+      const canvas = renderReportToCanvas();
+      if (!canvas) return;
+
+      const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.94);
+      const base64 = jpegDataUrl.split(',')[1];
+      const binaryStr = atob(base64);
+      const imgBytes = new Uint8Array(binaryStr.length);
+      for (let i = 0; i < binaryStr.length; i += 1) {
+        imgBytes[i] = binaryStr.charCodeAt(i);
+      }
+
+      const pageW = 842;
+      const pageH = 595;
+      const margin = 24;
+      const maxW = pageW - margin * 2;
+      const maxH = pageH - margin * 2;
+      const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+      const drawW = canvas.width * ratio;
+      const drawH = canvas.height * ratio;
+      const drawX = (pageW - drawW) / 2;
+      const drawY = pageH - margin - drawH;
+
+      const contentStream = `q ${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${drawX.toFixed(2)} ${drawY.toFixed(2)} cm /Im0 Do Q`;
+
+      const encoder = new TextEncoder();
+      const chunks = [];
+      let byteLen = 0;
+      const offsets = [0];
+
+      const pushStr = (s) => {
+        const bytes = encoder.encode(s);
+        chunks.push(bytes);
+        byteLen += bytes.length;
+      };
+      const pushBytes = (b) => {
+        chunks.push(b);
+        byteLen += b.length;
+      };
+
+      pushStr('%PDF-1.4\n');
+
+      offsets.push(byteLen);
+      pushStr('1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n');
+
+      offsets.push(byteLen);
+      pushStr('2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n');
+
+      offsets.push(byteLen);
+      pushStr(`3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >> endobj\n`);
+
+      offsets.push(byteLen);
+      pushStr(`4 0 obj << /Length ${contentStream.length} >> stream\n${contentStream}\nendstream endobj\n`);
+
+      offsets.push(byteLen);
+      pushStr(`5 0 obj << /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >> stream\n`);
+      pushBytes(imgBytes);
+      pushStr('\nendstream endobj\n');
+
+      const xrefStart = byteLen;
+      pushStr(`xref\n0 ${offsets.length}\n`);
+      pushStr('0000000000 65535 f \n');
+      for (let i = 1; i < offsets.length; i += 1) {
+        pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+      }
+      pushStr(`trailer << /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+      const pdfBlob = new Blob(chunks, { type: 'application/pdf' });
+      triggerBlobDownload(pdfBlob, `${getBaseExportFileName()}.pdf`);
+      showToast('PDF 파일이 다운로드 폴더에 저장되었습니다.');
+    }
+
+    function downloadJpgFile() {
+      closePrintActionMenu();
+      const canvas = renderReportToCanvas();
+      if (!canvas) return;
+
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        triggerBlobDownload(blob, `${getBaseExportFileName()}.jpg`);
+        showToast('JPG 이미지가 다운로드 폴더에 저장되었습니다.');
+      }, 'image/jpeg', 0.94);
     }
 
     // =========================================================================
@@ -1380,6 +1826,17 @@
     }
 
     function bindEvents() {
+      window.addEventListener('beforeprint', renderPrintSheetArea);
+
+      bindOn('openExternalBrowserBtn', 'click', openInExternalBrowser);
+      bindOn('copyPageUrlBtn', 'click', () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(location.href).then(() => showToast('주소가 복사되었습니다. 크롬/사파리에 붙여넣기 하세요.'));
+        } else {
+          showToast('주소창의 URL을 복사해 외부 브라우저에서 열어주세요.');
+        }
+      });
+
       bindOn('choirSelect', 'change', (e) => {
         state.currentChoir = e.target.value;
         saveState();
@@ -1417,6 +1874,17 @@
         renderAttendanceScreen();
       });
 
+      bindOn('statsYearSelect', 'change', (e) => {
+        state.selectedYear = Number(e.target.value);
+        saveState();
+        renderStatsScreen();
+      });
+      bindOn('statsMonthSelect', 'change', (e) => {
+        state.selectedMonth = Number(e.target.value);
+        saveState();
+        renderStatsScreen();
+      });
+
       bindOn('modeTableBtn', 'click', () => {
         state.attendanceMode = 'TABLE';
         saveState();
@@ -1428,15 +1896,28 @@
         renderAttendanceScreen();
       });
 
-      bindOn('mainPrintBtn', 'click', triggerPrintForCurrentView);
-      bindOn('attPrintBtn', 'click', triggerPrintForCurrentView);
-      bindOn('statsPrintBtn', 'click', triggerPrintForCurrentView);
-      bindOn('dbPrintBtn', 'click', triggerPrintForCurrentView);
+      // 통합 인쇄 아이콘 버튼들
+      ['mainPrintIconBtn', 'attPrintIconBtn', 'statsPrintIconBtn', 'dbPrintIconBtn'].forEach(btnId => {
+        bindOn(btnId, 'click', (e) => {
+          e.stopPropagation();
+          openPrintActionMenu(e.currentTarget);
+        });
+      });
 
-      bindOn('mainXlsBtn', 'click', downloadXlsForCurrentView);
-      bindOn('attXlsBtn', 'click', downloadXlsForCurrentView);
-      bindOn('statsXlsBtn', 'click', downloadXlsForCurrentView);
-      bindOn('dbXlsBtn', 'click', downloadXlsForCurrentView);
+      bindOn('menuActionPrinter', 'click', triggerPrinterPrint);
+      bindOn('menuActionXls', 'click', downloadXlsFile);
+      bindOn('menuActionPdf', 'click', downloadPdfFile);
+      bindOn('menuActionJpg', 'click', downloadJpgFile);
+
+      document.addEventListener('click', (e) => {
+        const menu = document.getElementById('printActionMenu');
+        if (!menu || menu.classList.contains('hidden')) return;
+        const clickedInsideMenu = menu.contains(e.target);
+        const clickedPrintBtn = Boolean(e.target.closest('[id$="PrintIconBtn"]'));
+        if (!clickedInsideMenu && !clickedPrintBtn) {
+          closePrintActionMenu();
+        }
+      });
 
       // 날짜 열 추가 모달
       bindOn('openAddDateColBtn', 'click', () => {
@@ -1534,14 +2015,7 @@
           return;
         }
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${state.currentChoir}_출결데이터_${new Date().toISOString().slice(0, 10)}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        triggerBlobDownload(blob, `${state.currentChoir}_출결데이터_${new Date().toISOString().slice(0, 10)}.json`);
         showToast('JSON 백업 파일이 다운로드되었습니다.');
       });
 
@@ -1575,15 +2049,24 @@
         e.target.value = '';
       });
 
+      // 아이디 저장 체크박스 변경 시 즉시 반영
+      bindOn('rememberIdCheckbox', 'change', (e) => {
+        const checked = Boolean(e.target.checked);
+        const currentId = (document.getElementById('loginIdInput')?.value || '').trim();
+        saveRememberedLoginId(currentId, checked);
+      });
+
       // 로그인 / 분실 복구 / 로그아웃
       bindOn('loginForm', 'submit', (e) => {
         e.preventDefault();
         const idVal = (document.getElementById('loginIdInput')?.value || '').trim();
         const pwVal = document.getElementById('loginPwInput')?.value || '';
+        const rememberChecked = Boolean(document.getElementById('rememberIdCheckbox')?.checked);
         const errEl = document.getElementById('loginErrorMsg');
 
         const creds = state.credentials || DEFAULT_CREDENTIALS;
         if (idVal === creds.adminId && pwVal === creds.adminPw) {
+          saveRememberedLoginId(idVal, rememberChecked);
           setSessionRole('ADMIN');
           if (errEl) errEl.classList.add('hidden');
           syncAuthUi();
@@ -1592,6 +2075,7 @@
           return;
         }
         if (idVal === creds.sharedId && pwVal === creds.sharedPw) {
+          saveRememberedLoginId(idVal, rememberChecked);
           setSessionRole('SHARED');
           if (errEl) errEl.classList.add('hidden');
           syncAuthUi();
@@ -1630,6 +2114,7 @@
           const pwInput = document.getElementById('loginPwInput');
           if (idInput) idInput.value = DEFAULT_CREDENTIALS.sharedId;
           if (pwInput) pwInput.value = DEFAULT_CREDENTIALS.sharedPw;
+          saveRememberedLoginId(DEFAULT_CREDENTIALS.sharedId, true);
           showToast('기본 접속 정보가 복구되었습니다.');
         } else if (resBox) {
           resBox.innerHTML = `<div class="text-rose-600 font-semibold">관리자 계정 정보가 일치하지 않습니다.</div>`;
@@ -1638,14 +2123,19 @@
       });
 
       bindOn('logoutBtn', 'click', () => {
+        closePrintActionMenu();
         setSessionRole(null);
+        const pwInput = document.getElementById('loginPwInput');
+        if (pwInput) pwInput.value = '';
         syncAuthUi();
         showToast('로그아웃되었습니다.');
       });
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      initKakaoBrowserHelper();
       loadState();
+      applyRememberedLoginId();
       bindEvents();
       syncAuthUi();
       renderAll();
