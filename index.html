@@ -274,7 +274,7 @@
           <button data-db-filter="GENERAL" type="button" class="db-filter-btn py-2.5 rounded-2xl text-sm font-bold bg-slate-100 text-slate-700">일반단원</button>
           <button data-db-filter="HONORARIUM" type="button" class="db-filter-btn py-2.5 rounded-2xl text-sm font-bold bg-slate-100 text-slate-700">사례단원</button>
         </div>
-        <input id="dbSearchInput" type="search" placeholder="이름, 파트, 전화, 주소, 은행, 계좌 검색..." class="w-full px-4 py-3 rounded-2xl text-sm border border-slate-200 bg-slate-50" />
+        <input id="dbSearchInput" type="search" placeholder="이름, 파트, 직책, 전화, 주소, 은행, 계좌 검색..." class="w-full px-4 py-3 rounded-2xl text-sm border border-slate-200 bg-slate-50" />
         <div id="dbTableContainer" class="space-y-2"></div>
       </div>
     </section>
@@ -314,7 +314,7 @@
       <div class="flex items-center justify-between gap-2">
         <div>
           <h3 id="prayerScheduleTitle" class="text-lg font-extrabold text-slate-900">연간 대표기도 배치표</h3>
-          <p class="text-xs text-slate-500">연간 오전 가나다순 · 매월 2째주 일요일 오후 추가</p>
+          <p class="text-xs text-slate-500">1주~52주 순차 배치 · 2째주 오후·특별 추가는 색상 구분</p>
         </div>
         <div class="flex items-center gap-1.5">
           <button type="button" data-open-print="PRAYER" class="open-print-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white">🖨️ 인쇄</button>
@@ -395,15 +395,16 @@
             <option value="HONORARIUM">사례단원</option>
           </select>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">분류(직책)</label>
-          <input id="memberRoleInput" type="text" placeholder="단원, 솔리스트, 지휘자" class="w-full px-3 py-2.5 rounded-2xl text-sm border border-slate-300" />
-        </div>
-        <div class="flex items-end pb-2">
-          <label class="flex items-center gap-2 text-sm font-bold text-slate-800 cursor-pointer">
-            <input id="memberSoloistInput" type="checkbox" class="w-4 h-4 rounded accent-indigo-600" />
-            솔리스트 (사례와 별도)
-          </label>
+        <div class="col-span-2">
+          <label class="block text-xs font-bold text-slate-700 mb-1">직책 (예: 단원, 솔리스트, 지휘자)</label>
+          <input id="memberRoleInput" type="text" list="roleSuggestions" placeholder="단원, 솔리스트, 지휘자" class="w-full px-3 py-2.5 rounded-2xl text-sm border border-slate-300" />
+          <datalist id="roleSuggestions">
+            <option value="단원"></option>
+            <option value="솔리스트"></option>
+            <option value="파트장"></option>
+            <option value="지휘자"></option>
+            <option value="반주자"></option>
+          </datalist>
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">전화번호</label>
@@ -515,9 +516,26 @@
       return dates;
     }
 
+    function getYearWeekNumberMap(year) {
+      const sundays = getSundaysOfYear(year);
+      const map = new Map();
+      sundays.forEach((d, idx) => map.set(d, idx + 1));
+      return map;
+    }
+
+    function formatPrayerWeekNote(dateKey, weekMap) {
+      const weekNum = weekMap?.get(dateKey);
+      return weekNum ? `${weekNum}주` : '-';
+    }
+
     function isSecondSunday(dateKey) {
       const day = Number(String(dateKey || '').split('-')[2] || 0);
       return day >= 8 && day <= 14;
+    }
+
+    function isSpecialOrSecondAfternoon(dateKey, slotName) {
+      if (slotName === '오후' && isSecondSunday(dateKey)) return true;
+      return !DEFAULT_SLOTS.includes(slotName);
     }
 
     function getPreviousSundayDateStr(baseDateStr) {
@@ -530,7 +548,7 @@
     }
 
     function isSoloistMember(m) {
-      return /솔리스트|솔리/.test(`${m?.role || ''} ${m?.note || ''}`);
+      return /솔리스트|솔리/.test(`${m?.role || ''}`);
     }
 
     function normalizeAttendanceMap(rawAttendance) {
@@ -827,7 +845,6 @@
             name,
             category: isStaff ? 'HONORARIUM' : 'GENERAL',
             role: isStaff ? rawPart : (isSoli ? '솔리스트' : '단원'),
-            soli: isSoli,
             note: `${no ? 'NO.' + no : '스태프'}${years ? ' · ' + years + '년차' : ''}`
           };
         }
@@ -886,7 +903,7 @@
         const prayerId = getPrayerMemberId(choir, dateKey, activeSlot);
         const prayerMember = choirMembers.find((m) => m.id === prayerId);
 
-        const headers = ['파트', '이름', '구분', '출석여부'];
+        const headers = ['파트', '이름', '구분', '직책', '출석여부'];
         const opts = getAttendancePrintOptions(state.activeMemberType);
         if (opts.phone) headers.push('전화번호');
         if (opts.address) headers.push('주소');
@@ -912,6 +929,7 @@
               m.part,
               m.name,
               m.category === 'HONORARIUM' ? '사례' : '일반',
+              m.role || '단원',
               checked ? '출석(O)' : '미체크'
             ];
             if (opts.phone) row.push(m.phone || '-');
@@ -930,7 +948,7 @@
           title: `${choir} 파트별 인원 통계`,
           subtitle: `기준일 ${dateKey} · 총 ${choirMembers.length}명`,
           fileBase: `stats-${choir}-${dateKey}`,
-          headers: ['파트', '인원수', '사례단원', '솔리스트'],
+          headers: ['파트', '인원수', '사례단원', '솔리스트(직책)'],
           rows: parts.map((p) => {
             const pm = choirMembers.filter((m) => m.part === p);
             return [
@@ -947,6 +965,7 @@
         const filterSlot = document.getElementById('prayerScheduleFilterSelect').value || 'ALL';
         const choirYearMap = state.prayerAssignments?.[choir]?.[String(year)] || {};
         const memberMap = new Map(choirMembers.map((m) => [m.id, m]));
+        const weekMap = getYearWeekNumberMap(year);
         const dates = Array.from(new Set([...getSundaysOfYear(year), ...Object.keys(choirYearMap)])).filter((d) => d.startsWith(`${year}-`)).sort();
         const rows = [];
         dates.forEach((d) => {
@@ -955,12 +974,13 @@
           slotKeys.forEach((slotName) => {
             if (filterSlot !== 'ALL' && slotName !== filterSlot) return;
             const m = memberMap.get(daySlots[slotName] || '');
-            rows.push([d, slotName, isSecondSunday(d) ? '2째주' : '-', m?.part || '-', m?.name || '미배치']);
+            const weekNote = formatPrayerWeekNote(d, weekMap);
+            rows.push([d, slotName, weekNote, m?.part || '-', m?.name || '미배치']);
           });
         });
         return {
           title: `${choir} ${year}년 대표기도 배치표`,
-          subtitle: `회차필터: ${filterSlot} · 가나다순 배치`,
+          subtitle: `회차필터: ${filterSlot} · 1~${weekMap.size || 52}주 순차 배치`,
           fileBase: `prayer-${choir}-${year}`,
           headers: ['날짜', '회차', '비고', '파트', '담당자'],
           rows
@@ -982,7 +1002,7 @@
             m.part,
             m.name,
             m.category === 'HONORARIUM' ? '사례' : '일반',
-            m.role || '-',
+            m.role || '단원',
             m.phone || '-',
             m.address || '-',
             m.bank || '-',
@@ -1004,7 +1024,7 @@
           ['전체 단원', `${choirMembers.length}명`],
           ['일반단원', `${generalCnt}명`],
           ['사례단원', `${honorCnt}명`],
-          ['솔리스트', `${choirMembers.filter((m) => isSoloistMember(m)).length}명`]
+          ['솔리스트(직책)', `${choirMembers.filter((m) => isSoloistMember(m)).length}명`]
         ]
       };
     }
@@ -1130,7 +1150,7 @@
     }
 
     function exportCsvBackup() {
-      const header = ['찬양대', '파트', '이름', '구분', '분류', '연락처', '사례비', '은행', '계좌', '비고', '주소', ...state.customColumns];
+      const header = ['찬양대', '파트', '이름', '구분', '직책', '연락처', '사례비', '은행', '계좌', '비고', '주소', ...state.customColumns];
       const lines = [
         header.join(','),
         ...state.members.map((m) =>
@@ -1191,7 +1211,6 @@
       document.getElementById('memberNameInput').value = member?.name || '';
       document.getElementById('memberCategoryInput').value = member?.category || (state.dbFilter === 'HONORARIUM' ? 'HONORARIUM' : 'GENERAL');
       document.getElementById('memberRoleInput').value = member?.role || '단원';
-      document.getElementById('memberSoloistInput').checked = isSoloistMember(member);
       document.getElementById('memberPhoneInput').value = member?.phone || '';
       document.getElementById('memberAddressInput').value = member?.address || '';
       document.getElementById('memberFeeInput').value = Number(member?.fee || 0);
@@ -1278,6 +1297,7 @@
       const filterSlot = document.getElementById('prayerScheduleFilterSelect').value || 'ALL';
       const sortedMembers = getSortedChoirMembers(state.currentChoir);
       const choirYearMap = state.prayerAssignments?.[state.currentChoir]?.[String(year)] || {};
+      const weekMap = getYearWeekNumberMap(year);
 
       const dateSet = new Set([...getSundaysOfYear(year), ...Object.keys(choirYearMap)]);
       const dates = Array.from(dateSet).filter((d) => d.startsWith(`${year}-`)).sort();
@@ -1301,17 +1321,24 @@
       document.getElementById('prayerScheduleTitle').textContent = `${state.currentChoir} ${year}년 대표기도 배치표`;
       document.getElementById('prayerScheduleList').innerHTML = entries.length
         ? entries.map((entry) => {
-            const is2ndSun = isSecondSunday(entry.dateKey);
+            const highlighted = isSpecialOrSecondAfternoon(entry.dateKey, entry.slotName);
+            const weekNote = formatPrayerWeekNote(entry.dateKey, weekMap);
+            const cardClass = highlighted
+              ? 'rounded-2xl bg-amber-50/90 border-2 border-amber-300 p-3 space-y-2'
+              : 'rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2';
+            const slotBadgeClass = highlighted
+              ? 'bg-amber-500 text-white'
+              : (entry.slotName === '오후' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800');
             const optionsHtml = `<option value="">미배치</option>` + sortedMembers
               .map((m) => `<option value="${m.id}" ${m.id === entry.memberId ? 'selected' : ''}>${m.name} (${m.part})</option>`)
               .join('');
             return `
-              <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+              <div class="${cardClass}">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="text-sm font-extrabold text-slate-900">${entry.dateKey}</span>
-                    <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${entry.slotName === '오후' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'}">${entry.slotName}</span>
-                    ${is2ndSun ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">2째주</span>' : ''}
+                    <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${slotBadgeClass}">${escapeHtml(entry.slotName)}</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">${escapeHtml(weekNote)}</span>
                   </div>
                   <button type="button" data-p-date="${entry.dateKey}" data-p-slot="${entry.slotName}" class="prayer-del-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700">삭제</button>
                 </div>
@@ -1448,14 +1475,12 @@
               const dayChecks = slots.filter((s) => Boolean(state.attendance[dateKey]?.[s]?.[m.id]));
               const isPrayer = currentPrayerId === m.id;
               const isHonorarium = m.category === 'HONORARIUM';
-              const soloBadge = isSoloistMember(m) ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">솔리스트</span>' : '';
               return `
                 <button type="button" data-att-id="${m.id}" class="att-row-btn w-full flex items-center justify-between px-4 py-3.5 rounded-2xl border ${checked ? 'bg-indigo-50 border-indigo-200' : 'bg-white border-slate-200'}">
                   <div class="text-left">
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="text-base font-extrabold text-slate-900">${m.name}</span>
                       <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isHonorarium ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'}">${isHonorarium ? '사례' : '일반'}</span>
-                      ${soloBadge}
                       ${isPrayer ? '<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">대표기도</span>' : ''}
                     </div>
                     <div class="text-xs text-slate-500">${m.part} · ${m.role}${m.phone ? ' · ' + m.phone : ''}${m.address ? ' · ' + m.address : ''}${dayChecks.length ? ' · 당일 ' + dayChecks.join('·') : ''}</div>
@@ -1481,11 +1506,10 @@
         const q = state.dbSearch.trim().toLowerCase();
         const rows = sortedChoirMembers
           .filter((m) => state.dbFilter === 'ALL' || m.category === state.dbFilter)
-          .filter((m) => !q || [m.name, m.part, m.role, m.note, m.phone, m.address, m.bank, m.account, ...state.customColumns.map((c) => m.extraFields?.[c] || ''), isSoloistMember(m) ? '솔리스트' : ''].some((v) => String(v || '').toLowerCase().includes(q)));
+          .filter((m) => !q || [m.name, m.part, m.role, m.note, m.phone, m.address, m.bank, m.account, ...state.customColumns.map((c) => m.extraFields?.[c] || '')].some((v) => String(v || '').toLowerCase().includes(q)));
         document.getElementById('dbTableContainer').innerHTML = rows.length
           ? rows.map((m) => {
               const isHonorarium = m.category === 'HONORARIUM';
-              const soloBadge = isSoloistMember(m) ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">솔리스트</span>' : '';
               const extraParts = [
                 m.phone ? `📞 ${m.phone}` : '',
                 m.address ? `📍 ${m.address}` : '',
@@ -1498,7 +1522,6 @@
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="text-base font-extrabold text-slate-900 truncate">${m.name}</span>
                       <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isHonorarium ? 'bg-amber-100 text-amber-900' : 'bg-indigo-100 text-indigo-800'}">${isHonorarium ? '사례' : '일반'}</span>
-                      ${soloBadge}
                     </div>
                     <div class="text-xs text-slate-500 truncate">${m.part} · ${m.role}${m.note ? ' · ' + m.note : ''}</div>
                     ${extraParts.length ? `<div class="text-[11px] text-slate-600 mt-1 break-all">${escapeHtml(extraParts.join(' · '))}</div>` : ''}
@@ -1748,13 +1771,7 @@
       const name = document.getElementById('memberNameInput').value.trim();
       if (!name) return;
 
-      const isSoloChecked = document.getElementById('memberSoloistInput').checked;
-      let role = document.getElementById('memberRoleInput').value.trim() || '단원';
-      if (isSoloChecked && !/솔리스트|솔리/.test(role)) {
-        role = role === '단원' ? '솔리스트' : `${role} · 솔리스트`;
-      } else if (!isSoloChecked) {
-        role = role.replace(/\s*·?\s*솔리스트/g, '').trim() || '단원';
-      }
+      const role = document.getElementById('memberRoleInput').value.trim() || '단원';
 
       const extraFields = {};
       document.querySelectorAll('.member-custom-input').forEach((inp) => {
