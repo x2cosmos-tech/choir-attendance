@@ -259,7 +259,6 @@
           <select id="prayerSlotSelect" aria-label="대표기도 회차 선택" class="px-3 py-2.5 rounded-2xl text-sm font-bold bg-slate-50 border border-slate-200 text-slate-900">
             <option value="오전">오전</option>
             <option value="오후">오후</option>
-            <option value="오후">월례회</option>
           </select>
           <button id="prayerPrevSundayBtn" type="button" class="px-3 py-2.5 rounded-2xl text-xs font-extrabold bg-amber-50 text-amber-900 border border-amber-200 active:scale-95">
             지난 주일
@@ -1103,7 +1102,7 @@
           slotKeys.forEach((slotName) => {
             if (filterSlot !== 'ALL' && slotName !== filterSlot) return;
             const m = memberMap.get(daySlots[slotName] || '');
-            rows.push([d, formatPrayerWeekNote(d, weekMap), slotName, m?.part || '-', m?.name || '미배치']);
+            rows.push([d, slotName, formatPrayerWeekNote(d, weekMap), m?.part || '-', m?.name || '미배치']);
           });
         });
         return {
@@ -1210,33 +1209,127 @@
       showToast('엑셀(.xls) 파일을 저장했습니다.');
     }
 
+    function wrapCanvasText(ctx, text, maxInnerWidth) {
+      const raw = String(text ?? '');
+      if (!raw) return [''];
+      const lines = [];
+      raw.split(/\r?\n/).forEach((paragraph) => {
+        let cur = '';
+        for (const ch of paragraph) {
+          const next = cur + ch;
+          if (cur && ctx.measureText(next).width > maxInnerWidth) {
+            lines.push(cur);
+            cur = ch;
+          } else {
+            cur = next;
+          }
+        }
+        lines.push(cur);
+      });
+      return lines.length ? lines : [''];
+    }
+
     function exportAsJpg(data) {
       const colCount = Math.max(data.headers.length, 1);
-      const colWidth = Math.max(115, Math.floor(1240 / colCount));
+      const measureCanvas = document.createElement('canvas');
+      const mctx = measureCanvas.getContext('2d');
+      if (!mctx) return showToast('JPG 생성을 지원하지 않습니다.');
+
+      const padX = 24;
+      const cellPadX = 12;
+      const headerFont = 'bold 13px sans-serif';
+      const bodyFont = '13px sans-serif';
+      const lineHeight = 19;
+      const cellPadY = 10;
+
+      const colWidths = Array.from({ length: colCount }, (_, cIdx) => {
+        mctx.font = headerFont;
+        let maxW = mctx.measureText(String(data.headers[cIdx] ?? '')).width;
+        mctx.font = bodyFont;
+        data.rows.forEach((row) => {
+          const w = mctx.measureText(String(row[cIdx] ?? '')).width;
+          if (w > maxW) maxW = w;
+        });
+        const ideal = Math.ceil(maxW + cellPadX * 2);
+        return Math.min(240, Math.max(54, ideal));
+      });
+
+      const tableWidth = colWidths.reduce((a, b) => a + b, 0);
+      const canvasWidth = tableWidth + padX * 2;
+
+      const wrappedRows = data.rows.map((row) =>
+        row.map((cell, cIdx) => {
+          mctx.font = bodyFont;
+          const innerW = Math.max(24, colWidths[cIdx] - cellPadX * 2);
+          return wrapCanvasText(mctx, cell, innerW);
+        })
+      );
+
+      const headerHeight = 34;
+      const rowHeights = wrappedRows.map((linesByCol) => {
+        const maxLines = Math.max(1, ...linesByCol.map((l) => l.length));
+        return maxLines * lineHeight + cellPadY;
+      });
+
+      const titleAreaHeight = 76;
+      const totalHeight = titleAreaHeight + headerHeight + rowHeights.reduce((a, b) => a + b, 0) + padX;
+
       const canvas = document.createElement('canvas');
-      canvas.width = colWidth * colCount + 80;
-      canvas.height = 130 + (data.rows.length + 1) * 36 + 40;
+      canvas.width = canvasWidth;
+      canvas.height = totalHeight;
       const ctx = canvas.getContext('2d');
       if (!ctx) return showToast('JPG 생성을 지원하지 않습니다.');
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 26px sans-serif'; ctx.fillText(data.title, 40, 52);
-      ctx.fillStyle = '#475569'; ctx.font = '16px sans-serif'; ctx.fillText(data.subtitle, 40, 84);
-      const startY = 112;
-      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(40, startY, colWidth * colCount, 36);
-      ctx.strokeStyle = '#94a3b8'; ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#0f172a';
-      data.headers.forEach((h, i) => { const x = 40 + i * colWidth; ctx.strokeRect(x, startY, colWidth, 36); ctx.fillText(String(h), x + 8, startY + 23); });
-      ctx.font = '14px sans-serif';
-      data.rows.forEach((row, rIdx) => {
-        const y = startY + (rIdx + 1) * 36;
-        row.forEach((cell, cIdx) => {
-          const x = 40 + cIdx * colWidth;
-          ctx.fillStyle = rIdx % 2 === 1 ? '#f8fafc' : '#ffffff'; ctx.fillRect(x, y, colWidth, 36);
-          ctx.strokeRect(x, y, colWidth, 36);
-          ctx.fillStyle = '#0f172a'; ctx.fillText(String(cell ?? ''), x + 8, y + 23);
-        });
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText(data.title, padX, 34);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '13px sans-serif';
+      ctx.fillText(data.subtitle, padX, 58);
+
+      const startY = titleAreaHeight;
+      let curX = padX;
+      ctx.font = headerFont;
+      data.headers.forEach((h, i) => {
+        const w = colWidths[i];
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(curX, startY, w, headerHeight);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.strokeRect(curX, startY, w, headerHeight);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(String(h), curX + cellPadX / 2, startY + 22);
+        curX += w;
       });
-      const a = document.createElement('a'); a.href = canvas.toDataURL('image/jpeg', 0.92); a.download = `${data.fileBase}.jpg`; a.click();
-      showToast('JPG 이미지를 저장했습니다.');
+
+      let curY = startY + headerHeight;
+      ctx.font = bodyFont;
+      wrappedRows.forEach((linesByCol, rIdx) => {
+        const h = rowHeights[rIdx];
+        curX = padX;
+        linesByCol.forEach((lines, cIdx) => {
+          const w = colWidths[cIdx];
+          ctx.fillStyle = rIdx % 2 === 1 ? '#f8fafc' : '#ffffff';
+          ctx.fillRect(curX, curY, w, h);
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.strokeRect(curX, curY, w, h);
+          ctx.fillStyle = '#0f172a';
+          lines.forEach((line, lIdx) => {
+            ctx.fillText(line, curX + cellPadX / 2, curY + 17 + lIdx * lineHeight);
+          });
+          curX += w;
+        });
+        curY += h;
+      });
+
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/jpeg', 0.92);
+      a.download = `${data.fileBase}.jpg`;
+      a.click();
+      showToast('글자수 맞춤 JPG 이미지를 저장했습니다.');
     }
 
     function openMemberModal(member, scopeOverride) {
@@ -1343,7 +1436,7 @@
               ? 'bg-amber-500 text-white'
               : 'bg-emerald-100 text-emerald-800';
         const optionsHtml = `<option value="">미배치</option>` + sortedMembers.map((m) => `<option value="${m.id}" ${m.id === entry.memberId ? 'selected' : ''}>${m.name} (${m.part})</option>`).join('');
-        return `<div class="${cardClass}"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5 flex-wrap"><span class="text-sm font-extrabold text-slate-900">${entry.dateKey}</span><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">${escapeHtml(formatPrayerWeekNote(entry.dateKey, weekMap))}</span><span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${badgeClass}">${escapeHtml(entry.slotName)}</span></div><button type="button" data-p-date="${entry.dateKey}" data-p-slot="${entry.slotName}" class="prayer-del-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700">삭제</button></div><select data-p-date="${entry.dateKey}" data-p-slot="${entry.slotName}" class="prayer-edit-select w-full px-3 py-2 rounded-xl text-sm font-bold bg-white border border-slate-300 text-slate-900">${optionsHtml}</select></div>`;
+        return `<div class="${cardClass}"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5 flex-wrap"><span class="text-sm font-extrabold text-slate-900">${entry.dateKey}</span><span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${badgeClass}">${escapeHtml(entry.slotName)}</span><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">구분: ${escapeHtml(formatPrayerWeekNote(entry.dateKey, weekMap))}</span></div><button type="button" data-p-date="${entry.dateKey}" data-p-slot="${entry.slotName}" class="prayer-del-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700">삭제</button></div><select data-p-date="${entry.dateKey}" data-p-slot="${entry.slotName}" class="prayer-edit-select w-full px-3 py-2 rounded-xl text-sm font-bold bg-white border border-slate-300 text-slate-900">${optionsHtml}</select></div>`;
       }).join('') : `<div class="py-8 text-center text-sm text-slate-500">선택 기간(${rangeText})에 배치된 일정이 없습니다.</div>`;
 
       document.querySelectorAll('.prayer-edit-select').forEach((sel) => sel.addEventListener('change', () => { setPrayerMemberId(state.currentChoir, sel.dataset.pDate, sel.dataset.pSlot, sel.value); saveState(); render(); showToast('배치를 수정했습니다.'); }));
