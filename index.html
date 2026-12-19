@@ -29,10 +29,6 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); }
-    .sticky-col-header { position: sticky; z-index: 20; background-color: #f8fafc; }
-    .sticky-col-cell { position: sticky; z-index: 10; background-color: #ffffff; }
-    tr:hover .sticky-col-cell { background-color: #f8fafc; }
-    .sticky-name-shadow { box-shadow: 2px 0 5px -2px rgba(15, 23, 42, 0.14); }
     #printSheetArea { display: none; }
     @media print {
       @page { size: A4 landscape; margin: 10mm; }
@@ -60,7 +56,7 @@
     </div>
   </div>
 
-  <!-- 앱형 상단 헤더 (컴팩트 + 백업/복원 시트 버튼) -->
+  <!-- 앱형 상단 헤더 -->
   <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -75,12 +71,12 @@
             </select>
             <span id="choirHeaderTitle" class="text-base font-extrabold text-slate-900 truncate">출결관리</span>
           </div>
-          <p id="authStatusLabel" class="text-xs text-slate-500 truncate mt-0.5">호산나 94명 초기 DB 탑재</p>
+          <p id="statusSummaryLabel" class="text-xs text-slate-500 truncate mt-0.5">CSV / JSON 파일로 명단 업로드 가능</p>
         </div>
       </div>
 
       <button id="openBackupSheetBtn" type="button" class="px-3.5 py-2.5 rounded-2xl text-sm font-bold bg-slate-900 text-white active:scale-95 shrink-0">
-        백업·복원
+        백업·업로드
       </button>
     </div>
   </header>
@@ -90,7 +86,7 @@
     <section id="viewMain" class="space-y-3.5">
       <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
         <h1 id="mainWelcomeTitle" class="text-2xl font-extrabold text-slate-900 tracking-tight">호산나 성가대</h1>
-        <p class="text-sm text-slate-600 leading-relaxed">큰 버튼으로 출석부를 열고, 상단 <strong>백업·복원</strong>에서 JSON/CSV 저장 및 안전 병합 입력을 할 수 있습니다.</p>
+        <p class="text-sm text-slate-600 leading-relaxed">상단 <strong>백업·업로드</strong>에서 <code>members.csv</code> 또는 <code>.json</code> 파일을 올려 명단을 등록하고, 언제든 백업할 수 있습니다.</p>
         <div class="grid grid-cols-2 gap-2.5 pt-1">
           <div class="rounded-2xl bg-indigo-50 px-4 py-3">
             <div class="text-xs font-semibold text-indigo-700">일반단원</div>
@@ -142,15 +138,31 @@
     </section>
 
     <section id="viewDb" class="hidden space-y-3.5">
-      <div id="bulkCsvPanel" class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
-        <div class="text-base font-extrabold text-slate-900">CSV / 엑셀 복붙 병합 입력</div>
-        <textarea id="bulkCsvInput" rows="5" placeholder="찬양대,파트,이름,구분(GENERAL/HONORARIUM),분류,연차,비고&#10;호산나,소프라노,고점숙,GENERAL,단원,18,NO.1" class="w-full p-3 text-sm border border-slate-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="text-base font-extrabold text-slate-900">파일로 일괄 업로드 (CSV / JSON)</div>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          <code>번호,파트,이름,연차,솔리스트여부</code> 형식의 <strong>members.csv</strong>나 앱에서 백업한 CSV/JSON 파일을 그대로 올릴 수 있습니다. 기존 명단·출결은 유지되고 병합됩니다.
+        </p>
         <div class="grid grid-cols-1 gap-2">
-          <button id="applyBulkCsvBtn" type="button" class="w-full py-3 rounded-2xl text-sm font-extrabold bg-indigo-600 text-white active:scale-[0.99]">
-            현재 찬양대에 병합 입력
+          <label class="block w-full py-3.5 rounded-2xl text-sm font-extrabold bg-indigo-600 text-white text-center cursor-pointer active:scale-[0.99]">
+            📂 members.csv 파일 선택 업로드
+            <input id="importCsvFileInput" type="file" accept=".csv,text/csv" class="hidden" />
+          </label>
+          <button id="downloadCsvTemplateBtn" type="button" class="w-full py-3 rounded-2xl text-sm font-bold bg-slate-100 text-slate-800 active:scale-[0.99]">
+            📄 CSV 양식 파일 받기
+          </button>
+        </div>
+      </div>
+
+      <div id="bulkCsvPanel" class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="text-base font-extrabold text-slate-900">CSV / 엑셀 직접 붙여넣기</div>
+        <textarea id="bulkCsvInput" rows="5" placeholder="번호,파트,이름,연차,솔리스트여부&#10;1,소프라노,고점숙,18,N&#10;또는 찬양대,파트,이름,구분,분류,연락처,사례비,은행,계좌,비고" class="w-full p-3 text-sm border border-slate-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <div class="grid grid-cols-1 gap-2">
+          <button id="applyBulkCsvBtn" type="button" class="w-full py-3 rounded-2xl text-sm font-extrabold bg-slate-900 text-white active:scale-[0.99]">
+            텍스트 명단 병합 입력
           </button>
           <button id="exportCsvBackupBtn" type="button" class="w-full py-3 rounded-2xl text-sm font-bold bg-slate-100 text-slate-900 active:scale-[0.99]">
-            CSV 백업 다운로드
+            현재 명단 CSV 백업 다운로드
           </button>
         </div>
       </div>
@@ -167,25 +179,29 @@
     </section>
   </main>
 
-  <!-- 스마트폰 바텀 시트 (DB 백업·복원·초기명단) -->
+  <!-- 스마트폰 바텀 시트 (DB 백업·업로드) -->
   <div id="backupSheetBackdrop" class="hidden fixed inset-0 z-50 bg-slate-950/50 flex items-end justify-center">
     <div class="w-full max-w-xl bg-white rounded-t-3xl p-5 space-y-3 safe-bottom shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-slate-900">DB 백업 · 복원 · 초기입력</h3>
+        <h3 class="text-lg font-extrabold text-slate-900">DB 백업 · 파일 업로드</h3>
         <button id="closeBackupSheetBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">닫기</button>
       </div>
+      <label class="block w-full py-3.5 rounded-2xl text-sm font-extrabold bg-indigo-600 text-white text-center cursor-pointer active:scale-[0.99]">
+        📂 CSV 파일 업로드 (members.csv 병합)
+        <input id="importCsvFileSheetInput" type="file" accept=".csv,text/csv" class="hidden" />
+      </label>
+      <label class="block w-full py-3.5 rounded-2xl text-sm font-extrabold bg-slate-900 text-white text-center cursor-pointer active:scale-[0.99]">
+        📤 JSON 복원 / 병합 업로드
+        <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+      </label>
       <button id="exportJsonBtn" type="button" class="w-full py-3.5 rounded-2xl text-sm font-extrabold bg-emerald-600 text-white active:scale-[0.99]">
         📥 DB 전체 백업 (JSON 다운로드)
       </button>
-      <label class="block w-full py-3.5 rounded-2xl text-sm font-extrabold bg-slate-900 text-white text-center cursor-pointer active:scale-[0.99]">
-        📤 DB 복원 / 병합 입력 (JSON 파일 선택)
-        <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
-      </label>
       <button id="exportCsvBackupSheetBtn" type="button" class="w-full py-3.5 rounded-2xl text-sm font-bold bg-slate-100 text-slate-900 active:scale-[0.99]">
         📊 명단 CSV 백업 다운로드
       </button>
-      <button id="resetHosannaSeedBtn" type="button" class="w-full py-3.5 rounded-2xl text-sm font-bold bg-amber-100 text-amber-950 active:scale-[0.99]">
-        🔄 호산나 2026 초기명단(94명) 안전 재주입
+      <button id="clearCurrentChoirBtn" type="button" class="w-full py-3 rounded-2xl text-xs font-bold bg-rose-50 text-rose-700 active:scale-[0.99]">
+        현재 찬양대 명단 비우기
       </button>
     </div>
   </div>
@@ -216,124 +232,6 @@
 
   <script>
     const STORAGE_KEY = 'choir_attendance_state_v2';
-    const HOSANNA_RAW_2026 = [
-      { no: null, part: '기타', name: '최강지', years: 18, soli: false, role: '지휘자' },
-      { no: null, part: '기타', name: '변숙', years: 28, soli: false, role: '오르간' },
-      { no: null, part: '기타', name: '김은현', years: 26, soli: false, role: '피아노' },
-      { no: 1, part: '소프라노', name: '고점숙', years: 18, soli: false },
-      { no: 2, part: '소프라노', name: '권혁순', years: 8, soli: false },
-      { no: 3, part: '소프라노', name: '김부선', years: 15, soli: false },
-      { no: 4, part: '소프라노', name: '김옥자', years: 18, soli: false },
-      { no: 5, part: '소프라노', name: '김용경', years: 2, soli: false },
-      { no: 6, part: '소프라노', name: '김효주', years: 16, soli: true },
-      { no: 7, part: '소프라노', name: '김정수B', years: 9, soli: false },
-      { no: 8, part: '소프라노', name: '문희숙', years: 4, soli: false },
-      { no: 9, part: '소프라노', name: '박금옥', years: 11, soli: false },
-      { no: 10, part: '소프라노', name: '박미숙', years: 2, soli: false },
-      { no: 11, part: '소프라노', name: '설순열', years: 13, soli: false },
-      { no: 12, part: '소프라노', name: '손귀례', years: 31, soli: false },
-      { no: 13, part: '소프라노', name: '안수현', years: 4, soli: false },
-      { no: 14, part: '소프라노', name: '양은정', years: 2, soli: false },
-      { no: 15, part: '소프라노', name: '오도희', years: 8, soli: false },
-      { no: 16, part: '소프라노', name: '유종선', years: 14, soli: false },
-      { no: 17, part: '소프라노', name: '윤병희', years: 9, soli: false },
-      { no: 18, part: '소프라노', name: '임송하', years: 21, soli: false },
-      { no: 19, part: '소프라노', name: '이행숙', years: 4, soli: false },
-      { no: 20, part: '소프라노', name: '이화숙', years: 18, soli: false },
-      { no: 21, part: '소프라노', name: '장유진', years: 9, soli: false },
-      { no: 22, part: '소프라노', name: '전미현', years: 24, soli: false },
-      { no: 23, part: '소프라노', name: '전성희', years: 9, soli: false },
-      { no: 24, part: '소프라노', name: '정옥주', years: 18, soli: false },
-      { no: 25, part: '소프라노', name: '정정윤', years: 4, soli: false },
-      { no: 26, part: '소프라노', name: '장수연', years: 1, soli: false },
-      { no: 27, part: '알토', name: '정진열', years: 26, soli: false },
-      { no: 28, part: '알토', name: '정지연', years: 2, soli: false },
-      { no: 29, part: '알토', name: '정하경', years: 4, soli: false },
-      { no: 30, part: '알토', name: '최다윤', years: 4, soli: true },
-      { no: 31, part: '알토', name: '홍정화', years: 34, soli: true },
-      { no: 32, part: '알토', name: '곽예은', years: 2, soli: true },
-      { no: 33, part: '알토', name: '박해인', years: 1, soli: true },
-      { no: 34, part: '알토', name: '강태선', years: 9, soli: false },
-      { no: 35, part: '알토', name: '김단비', years: 2, soli: false },
-      { no: 36, part: '알토', name: '김미정', years: 31, soli: true },
-      { no: 37, part: '알토', name: '김민경', years: 11, soli: false },
-      { no: 38, part: '알토', name: '김병희', years: 11, soli: false },
-      { no: 39, part: '알토', name: '김유진', years: 11, soli: false },
-      { no: 40, part: '알토', name: '김혜제', years: 4, soli: false },
-      { no: 41, part: '알토', name: '공은자', years: 2, soli: false },
-      { no: 42, part: '알토', name: '박현주', years: 1, soli: false },
-      { no: 43, part: '알토', name: '공희숙', years: 2, soli: false },
-      { no: 44, part: '알토', name: '박미경', years: 19, soli: false },
-      { no: 45, part: '알토', name: '박민숙', years: 12, soli: false },
-      { no: 46, part: '알토', name: '박승숙', years: 2, soli: false },
-      { no: 47, part: '알토', name: '박선아', years: 2, soli: false },
-      { no: 48, part: '알토', name: '성순자', years: 24, soli: false },
-      { no: 49, part: '알토', name: '신태운', years: 42, soli: false },
-      { no: 50, part: '알토', name: '신정민', years: 2, soli: false },
-      { no: 51, part: '알토', name: '양홍자', years: 21, soli: false },
-      { no: 52, part: '알토', name: '윤지윤', years: 15, soli: false },
-      { no: 53, part: '알토', name: '윤성운', years: 14, soli: false },
-      { no: 54, part: '알토', name: '이미경', years: 4, soli: false },
-      { no: 55, part: '알토', name: '이성열', years: 14, soli: false },
-      { no: 56, part: '알토', name: '정영화', years: 23, soli: false },
-      { no: 57, part: '알토', name: '정혜은', years: 15, soli: false },
-      { no: 58, part: '알토', name: '조명란', years: 2, soli: false },
-      { no: 59, part: '알토', name: '최해진', years: 10, soli: false },
-      { no: 60, part: '알토', name: '김수남', years: 3, soli: false },
-      { no: 61, part: '알토', name: '성명옥', years: 1, soli: false },
-      { no: 62, part: '테너', name: '김종환', years: 4, soli: false },
-      { no: 63, part: '테너', name: '김지훈', years: 2, soli: false },
-      { no: 64, part: '테너', name: '문성욱', years: 2, soli: false },
-      { no: 65, part: '테너', name: '박환종', years: 4, soli: false },
-      { no: 66, part: '테너', name: '정경채', years: 7, soli: false },
-      { no: 67, part: '테너', name: '최성범', years: 30, soli: false },
-      { no: 68, part: '테너', name: '최인식', years: 28, soli: false },
-      { no: 69, part: '테너', name: '최윤서', years: 2, soli: true },
-      { no: 70, part: '테너', name: '한명환', years: 9, soli: false },
-      { no: 71, part: '테너', name: '도현', years: 1, soli: true },
-      { no: 72, part: '테너', name: '이명석', years: 9, soli: true },
-      { no: 73, part: '베이스', name: '권종근', years: 18, soli: false },
-      { no: 74, part: '베이스', name: '김태영', years: 8, soli: false },
-      { no: 75, part: '베이스', name: '김태환', years: 12, soli: false },
-      { no: 76, part: '베이스', name: '양근태', years: 10, soli: false },
-      { no: 77, part: '베이스', name: '이병수', years: 46, soli: false },
-      { no: 78, part: '베이스', name: '이석', years: 15, soli: false },
-      { no: 79, part: '베이스', name: '서영수', years: 2, soli: true },
-      { no: 80, part: '베이스', name: '이승하', years: 3, soli: false },
-      { no: 81, part: '베이스', name: '임준수', years: 34, soli: false },
-      { no: 82, part: '베이스', name: '정광림', years: 39, soli: false },
-      { no: 83, part: '베이스', name: '정상엽', years: 6, soli: false },
-      { no: 84, part: '베이스', name: '정상우', years: 3, soli: false },
-      { no: 85, part: '베이스', name: '조광민', years: 36, soli: false },
-      { no: 86, part: '베이스', name: '조인형', years: 8, soli: false },
-      { no: 87, part: '베이스', name: '한보현', years: 29, soli: false },
-      { no: 88, part: '베이스', name: '최병하', years: 1, soli: false },
-      { no: 89, part: '베이스', name: '조수환', years: 1, soli: true },
-      { no: 90, part: '베이스', name: '강영곤', years: 1, soli: false },
-      { no: 91, part: '베이스', name: '안상준', years: 1, soli: false }
-    ];
-
-    function buildHosannaMembers() {
-      return HOSANNA_RAW_2026.map((item, idx) => {
-        const isStaff = item.no === null;
-        const category = isStaff || item.soli ? 'HONORARIUM' : 'GENERAL';
-        const role = item.role || (item.soli ? '솔리스트' : '단원');
-        const noLabel = item.no ? `NO.${item.no}` : '스태프';
-        return {
-          id: `hosanna-2026-${idx + 1}`,
-          choir: '호산나',
-          part: item.part,
-          name: item.name,
-          phone: '',
-          category,
-          role,
-          fee: 0,
-          bank: '',
-          account: '',
-          note: `${noLabel} · ${item.years}년차${item.soli ? ' · 솔리' : ''}`
-        };
-      });
-    }
 
     function createInitialState() {
       return {
@@ -344,7 +242,7 @@
         dbFilter: 'ALL',
         dbSearch: '',
         attendance: {},
-        members: buildHosannaMembers()
+        members: []
       };
     }
 
@@ -353,7 +251,11 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createInitialState();
         const parsed = JSON.parse(raw);
-        return { ...createInitialState(), ...parsed, members: Array.isArray(parsed.members) && parsed.members.length ? parsed.members : buildHosannaMembers() };
+        return {
+          ...createInitialState(),
+          ...parsed,
+          members: Array.isArray(parsed.members) ? parsed.members : []
+        };
       } catch {
         return createInitialState();
       }
@@ -366,16 +268,18 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
     function normalizePart(part) {
-      if (part === '엘토') return '알토';
-      return (part || '기타').trim();
+      const p = String(part || '').trim();
+      if (p === '엘토') return '알토';
+      if (['소프라노', '알토', '테너', '베이스', '기타'].includes(p)) return p;
+      return '기타';
     }
 
     function makeMemberKey(m) {
-      return `${m.choir || '호산나'}::${normalizePart(m.part)}::${(m.name || '').trim()}`;
+      return `${m.choir || state.currentChoir}::${normalizePart(m.part)}::${String(m.name || '').trim()}`;
     }
 
     function remapAttendanceIds(attendanceObj, idMap) {
@@ -398,14 +302,14 @@
       existing.forEach((m) => keyToExisting.set(makeMemberKey(m), m));
 
       incomingList.forEach((raw, idx) => {
-        const choir = (raw.choir || targetChoir || state.currentChoir || '호산나').trim();
+        const choir = String(raw.choir || targetChoir || state.currentChoir).trim();
         const part = normalizePart(raw.part);
-        const name = (raw.name || '').trim();
+        const name = String(raw.name || '').trim();
         if (!name) return;
 
         const key = `${choir}::${part}::${name}`;
         const prev = keyToExisting.get(key);
-        const nextId = prev ? prev.id : (raw.id || `m-${choir}-${Date.now()}-${idx + 1}`);
+        const nextId = prev ? prev.id : (raw.id || `m-${Date.now()}-${idx + 1}`);
         if (raw.id && raw.id !== nextId) idMap.set(raw.id, nextId);
 
         const merged = {
@@ -415,10 +319,13 @@
           choir,
           part,
           name,
+          phone: raw.phone ?? prev?.phone ?? '',
           category: raw.category || prev?.category || (raw.soli ? 'HONORARIUM' : 'GENERAL'),
           role: raw.role ?? prev?.role ?? (raw.soli ? '솔리스트' : '단원'),
           fee: Number(raw.fee ?? prev?.fee ?? 0),
-          note: raw.note ?? prev?.note ?? (raw.years ? `${raw.years}년차` : '')
+          bank: raw.bank ?? prev?.bank ?? '',
+          account: raw.account ?? prev?.account ?? '',
+          note: raw.note ?? prev?.note ?? ''
         };
 
         if (prev) {
@@ -431,28 +338,142 @@
       });
 
       state.members = existing;
-      if (idMap.size > 0 && state.attendance) state.attendance = remapAttendanceIds(state.attendance, idMap);
+      if (idMap.size > 0 && state.attendance) {
+        state.attendance = remapAttendanceIds(state.attendance, idMap);
+      }
     }
 
+    // 큰따옴표가 포함된 CSV 라인도 안전하게 분리
+    function splitCsvLine(line, sep) {
+      if (sep === '\t') return line.split('\t').map((v) => v.trim());
+      const out = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          out.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    // 1) 번호,파트,이름,연차,솔리스트여부 형식
+    // 2) 찬양대,파트,이름,구분,분류,연락처,사례비,은행,계좌,비고 형식 (앱 백업 형식)
     function parseCsvRows(text) {
-      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const cleaned = String(text || '').replace(/^\uFEFF/, '');
+      const lines = cleaned.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       if (!lines.length) return [];
+
       const sep = lines[0].includes('\t') ? '\t' : ',';
-      const firstCols = lines[0].split(sep).map((c) => c.trim());
-      const hasHeader = /이름|name/i.test(firstCols.join(' '));
+      const firstCols = splitCsvLine(lines[0], sep);
+      const headerText = firstCols.join(' ');
+      const hasHeader = /이름|name|파트|part/i.test(headerText);
+      const isSimpleFormat = /번호|연차|솔리스트/i.test(headerText);
       const rows = hasHeader ? lines.slice(1) : lines;
+
       return rows.map((line) => {
-        const cols = line.split(sep).map((c) => c.trim());
+        const cols = splitCsvLine(line, sep);
+        if (isSimpleFormat || (cols.length <= 5 && (cols[4] === 'Y' || cols[4] === 'N' || !cols[0] || /^\d+$/.test(cols[0])))) {
+          const no = cols[0] || '';
+          const rawPart = cols[1] || '기타';
+          const name = cols[2] || '';
+          const years = cols[3] || '';
+          const isSoli = /^y|true|1|솔리/i.test(cols[4] || '');
+          const isStaff = ['지휘자', '오르간', '피아노', '반주'].includes(rawPart);
+          return {
+            choir: state.currentChoir,
+            part: isStaff ? '기타' : rawPart,
+            name,
+            category: isStaff || isSoli ? 'HONORARIUM' : 'GENERAL',
+            role: isStaff ? rawPart : (isSoli ? '솔리스트' : '단원'),
+            note: `${no ? 'NO.' + no : '스태프'}${years ? ' · ' + years + '년차' : ''}${isSoli ? ' · 솔리' : ''}`
+          };
+        }
+
         return {
           choir: cols[0] || state.currentChoir,
           part: cols[1] || '기타',
           name: cols[2] || '',
-          category: cols[3] === 'HONORARIUM' || cols[3] === '사례' ? 'HONORARIUM' : 'GENERAL',
+          category: /^(HONORARIUM|사례)/i.test(cols[3] || '') ? 'HONORARIUM' : 'GENERAL',
           role: cols[4] || '단원',
-          years: cols[5] ? Number(cols[5]) : undefined,
-          note: cols[6] || ''
+          phone: cols[5] || '',
+          fee: Number(cols[6] || 0),
+          bank: cols[7] || '',
+          account: cols[8] || '',
+          note: cols[9] || ''
         };
       }).filter((r) => r.name);
+    }
+
+    function handleCsvFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = parseCsvRows(reader.result);
+          if (!parsed.length) throw new Error('유효한 명단 행을 찾지 못했습니다.');
+          mergeMembersSafely(parsed, state.currentChoir);
+          saveState();
+          sheet.classList.add('hidden');
+          render();
+          showToast(`CSV 업로드 완료 (${parsed.length}명 병합)`);
+        } catch (err) {
+          showToast(`CSV 업로드 실패: ${err.message}`);
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function exportCsvBackup() {
+      const header = ['찬양대', '파트', '이름', '구분', '분류', '연락처', '사례비', '은행', '계좌', '비고'];
+      const lines = [
+        header.join(','),
+        ...state.members.map((m) =>
+          [m.choir, m.part, m.name, m.category, m.role, m.phone, m.fee, m.bank, m.account, m.note]
+            .map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`)
+            .join(',')
+        )
+      ];
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `choir-members-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV 백업을 내려받았습니다.');
+    }
+
+    function downloadCsvTemplate() {
+      const sample = [
+        '번호,파트,이름,연차,솔리스트여부',
+        ',지휘자,홍길동,10,N',
+        '1,소프라노,김영희,5,N',
+        '2,알토,이철수,3,Y'
+      ].join('\n');
+      const blob = new Blob(['\uFEFF' + sample], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'members-template.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV 양식을 내려받았습니다.');
     }
 
     function syncBottomTabs() {
@@ -487,10 +508,13 @@
       const choirMembers = state.members.filter((m) => m.choir === state.currentChoir);
       const generalCount = choirMembers.filter((m) => m.category === 'GENERAL').length;
       const honorariumCount = choirMembers.filter((m) => m.category === 'HONORARIUM').length;
-      document.getElementById('choirHeaderTitle').textContent = `${state.currentChoir}`;
+      document.getElementById('choirHeaderTitle').textContent = state.currentChoir;
       document.getElementById('mainWelcomeTitle').textContent = `${state.currentChoir} 성가대`;
       document.getElementById('mainGeneralCountBadge').textContent = `${generalCount}명`;
       document.getElementById('mainHonorariumCountBadge').textContent = `${honorariumCount}명`;
+      document.getElementById('statusSummaryLabel').textContent = choirMembers.length
+        ? `${state.currentChoir} 등록 ${choirMembers.length}명`
+        : '명단 없음 · CSV/JSON 업로드 필요';
 
       if (state.currentView === 'ATTENDANCE') {
         const list = choirMembers
@@ -499,17 +523,19 @@
         document.getElementById('attendanceHeading').textContent = `${state.activeMemberType === 'GENERAL' ? '일반단원' : '사례단원'} (${list.length}명)`;
         const todayKey = new Date().toISOString().slice(0, 10);
         state.attendance[todayKey] = state.attendance[todayKey] || {};
-        document.getElementById('attendanceContentArea').innerHTML = list.map((m) => {
-          const checked = Boolean(state.attendance[todayKey][m.id]);
-          return `
-            <button type="button" data-att-id="${m.id}" class="att-row-btn w-full flex items-center justify-between px-4 py-3.5 rounded-2xl border ${checked ? 'bg-indigo-50 border-indigo-200' : 'bg-white border-slate-200'}">
-              <div class="text-left">
-                <div class="text-base font-extrabold text-slate-900">${m.name}</div>
-                <div class="text-xs text-slate-500">${m.part} · ${m.role} · ${m.note}</div>
-              </div>
-              <span class="px-3.5 py-1.5 rounded-xl text-sm font-extrabold ${checked ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'}">${checked ? '출석 O' : '미체크'}</span>
-            </button>`;
-        }).join('');
+        document.getElementById('attendanceContentArea').innerHTML = list.length
+          ? list.map((m) => {
+              const checked = Boolean(state.attendance[todayKey][m.id]);
+              return `
+                <button type="button" data-att-id="${m.id}" class="att-row-btn w-full flex items-center justify-between px-4 py-3.5 rounded-2xl border ${checked ? 'bg-indigo-50 border-indigo-200' : 'bg-white border-slate-200'}">
+                  <div class="text-left">
+                    <div class="text-base font-extrabold text-slate-900">${m.name}</div>
+                    <div class="text-xs text-slate-500">${m.part} · ${m.role}${m.note ? ' · ' + m.note : ''}</div>
+                  </div>
+                  <span class="px-3.5 py-1.5 rounded-xl text-sm font-extrabold ${checked ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'}">${checked ? '출석 O' : '미체크'}</span>
+                </button>`;
+            }).join('')
+          : `<div class="py-8 text-center text-sm text-slate-500">등록된 단원이 없습니다. 우측 상단 <strong>백업·업로드</strong>에서 CSV 파일을 올려주세요.</div>`;
 
         document.querySelectorAll('.att-row-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -526,14 +552,28 @@
         const rows = choirMembers
           .filter((m) => state.dbFilter === 'ALL' || m.category === state.dbFilter)
           .filter((m) => !q || [m.name, m.part, m.role, m.note].some((v) => String(v || '').toLowerCase().includes(q)));
-        document.getElementById('dbTableContainer').innerHTML = rows.map((m) => `
-          <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200">
-            <div>
-              <div class="text-base font-extrabold text-slate-900">${m.name}</div>
-              <div class="text-xs text-slate-500">${m.part} · ${m.role} · ${m.note}</div>
-            </div>
-            <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${m.category === 'HONORARIUM' ? 'bg-amber-100 text-amber-900' : 'bg-indigo-100 text-indigo-800'}">${m.category === 'HONORARIUM' ? '사례' : '일반'}</span>
-          </div>`).join('');
+        document.getElementById('dbTableContainer').innerHTML = rows.length
+          ? rows.map((m) => `
+              <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <div>
+                  <div class="text-base font-extrabold text-slate-900">${m.name}</div>
+                  <div class="text-xs text-slate-500">${m.part} · ${m.role}${m.note ? ' · ' + m.note : ''}</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${m.category === 'HONORARIUM' ? 'bg-amber-100 text-amber-900' : 'bg-indigo-100 text-indigo-800'}">${m.category === 'HONORARIUM' ? '사례' : '일반'}</span>
+                  <button type="button" data-del-id="${m.id}" class="del-member-btn text-xs font-bold px-2 py-1 rounded-lg bg-rose-50 text-rose-700">삭제</button>
+                </div>
+              </div>`).join('')
+          : `<div class="py-8 text-center text-sm text-slate-500">표시할 단원이 없습니다. 위에서 CSV 파일을 선택해 업로드하세요.</div>`;
+
+        document.querySelectorAll('.del-member-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.members = state.members.filter((m) => m.id !== btn.dataset.delId);
+            saveState();
+            render();
+            showToast('단원을 삭제했습니다.');
+          });
+        });
       }
 
       if (state.currentView === 'STATS') {
@@ -544,30 +584,14 @@
       }
     }
 
-    function exportCsvBackup() {
-      const header = ['찬양대', '파트', '이름', '구분', '분류', '연락처', '사례비', '은행', '계좌', '비고'];
-      const lines = [
-        header.join(','),
-        ...state.members.map((m) =>
-          [m.choir, m.part, m.name, m.category, m.role, m.phone, m.fee, m.bank, m.account, m.note]
-            .map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`)
-            .join(',')
-        )
-      ];
-      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `choir-members-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('CSV 백업을 내려받았습니다.');
-    }
-
     const sheet = document.getElementById('backupSheetBackdrop');
     document.getElementById('openBackupSheetBtn').addEventListener('click', () => sheet.classList.remove('hidden'));
     document.getElementById('closeBackupSheetBtn').addEventListener('click', () => sheet.classList.add('hidden'));
     sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.classList.add('hidden'); });
+
+    document.getElementById('importCsvFileInput').addEventListener('change', handleCsvFileUpload);
+    document.getElementById('importCsvFileSheetInput').addEventListener('change', handleCsvFileUpload);
+    document.getElementById('downloadCsvTemplateBtn').addEventListener('click', downloadCsvTemplate);
 
     document.getElementById('exportJsonBtn').addEventListener('click', () => {
       const payload = { exportedAt: new Date().toISOString(), storageKey: STORAGE_KEY, state };
@@ -605,7 +629,7 @@
           e.target.value = '';
         }
       };
-      reader.readAsText(file);
+      reader.readAsText(file, 'utf-8');
     });
 
     document.getElementById('applyBulkCsvBtn').addEventListener('click', () => {
@@ -621,12 +645,12 @@
     document.getElementById('exportCsvBackupBtn').addEventListener('click', exportCsvBackup);
     document.getElementById('exportCsvBackupSheetBtn').addEventListener('click', exportCsvBackup);
 
-    document.getElementById('resetHosannaSeedBtn').addEventListener('click', () => {
-      mergeMembersSafely(buildHosannaMembers(), '호산나');
+    document.getElementById('clearCurrentChoirBtn').addEventListener('click', () => {
+      state.members = state.members.filter((m) => m.choir !== state.currentChoir);
       saveState();
       sheet.classList.add('hidden');
       render();
-      showToast('호산나 2026 명단 94명을 안전 병합했습니다.');
+      showToast(`${state.currentChoir} 명단을 비웠습니다.`);
     });
 
     document.getElementById('choirSelect').addEventListener('change', (e) => { state.currentChoir = e.target.value; saveState(); render(); });
@@ -648,8 +672,6 @@
       });
     });
 
-    window.choirDbMergeImport = mergeMembersSafely;
-    saveState();
     syncBottomTabs();
     render();
   </script>
