@@ -79,7 +79,7 @@
         <div class="flex items-start justify-between gap-2">
           <div>
             <h1 id="mainWelcomeTitle" class="text-2xl font-extrabold text-slate-900 tracking-tight">호산나 성가대</h1>
-            <p class="text-sm text-slate-600 leading-relaxed mt-1"><strong>출석부</strong>에서 일반+사례 단원을 함께 체크하고, <strong>오케스트라</strong>에서 오케스트라 출석·DB를 별도로 관리할 수 있습니다.</p>
+            <p class="text-sm text-slate-600 leading-relaxed mt-1"><strong>출석부</strong>에서 일반+사례 단원을 함께 체크하고, <strong>오케스트라</strong>와 <strong>기도</strong>는 하단 탭에서 각각 분리 관리합니다.</p>
           </div>
           <button type="button" data-open-print="MAIN" class="open-print-btn px-3 py-2 rounded-2xl text-xs font-extrabold bg-slate-100 text-slate-900 border border-slate-200 active:scale-95 shrink-0">
             🖨️ 인쇄
@@ -111,6 +111,14 @@
           <div class="text-lg font-extrabold text-slate-900 mt-1">오케스트라 체크하기</div>
         </div>
         <span class="text-2xl text-amber-700 font-bold">›</span>
+      </button>
+
+      <button id="openPrayerTabBtn" type="button" class="w-full text-left bg-white rounded-3xl border border-slate-200 p-5 shadow-sm active:scale-[0.99] flex items-center justify-between">
+        <div>
+          <div class="text-xs font-bold text-emerald-700">연간 대표기도 담당 · 배치표 별도 관리</div>
+          <div class="text-lg font-extrabold text-slate-900 mt-1">기도 탭 열기</div>
+        </div>
+        <span class="text-2xl text-emerald-700 font-bold">›</span>
       </button>
     </section>
 
@@ -177,32 +185,6 @@
           <div id="sessionSlotsBar" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <!-- 대표기도 항목 카드 -->
-        <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-3.5 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="text-xs font-extrabold text-emerald-800">🙏 대표기도 담당</div>
-              <div id="prayerSlotCaption" class="text-[11px] text-emerald-700 mt-0.5">선택 날짜·회차 기준</div>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button id="scheduleYearPrayerBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white active:scale-95">
-                연간 자동배치
-              </button>
-              <button id="openPrayerScheduleModalBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white text-emerald-900 border border-emerald-300 active:scale-95">
-                배치표 관리
-              </button>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <select id="prayerMemberSelect" aria-label="대표기도 단원 선택" class="flex-1 px-3 py-2.5 rounded-xl text-sm font-bold bg-white border border-emerald-300 text-slate-900">
-              <option value="">미지정</option>
-            </select>
-            <button id="clearPrayerBtn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 active:scale-95">
-              해제
-            </button>
-          </div>
-        </div>
-
         <div id="attendanceContentArea" class="space-y-2"></div>
       </div>
     </section>
@@ -259,6 +241,91 @@
         </div>
 
         <div id="orchestraAttendanceArea" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- 전용 기도 관리 탭 화면 -->
+    <section id="viewPrayer" class="hidden space-y-3.5">
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 id="prayerTabHeading" class="text-lg font-extrabold text-slate-900">대표기도 관리</h2>
+            <p id="prayerTabCaption" class="text-xs text-emerald-700 font-semibold mt-0.5">선택 날짜·회차 지정 및 연간 배치표</p>
+          </div>
+          <button type="button" data-open-print="PRAYER" class="open-print-btn px-3 py-2 rounded-2xl text-xs font-extrabold bg-slate-900 text-white active:scale-95 shrink-0">
+            🖨️ 인쇄
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="prayerDateInput" type="date" aria-label="대표기도 날짜 선택" class="flex-1 min-w-[150px] px-3.5 py-2.5 rounded-2xl text-sm font-bold bg-slate-50 border border-slate-200 text-slate-900" />
+          <select id="prayerSlotSelect" aria-label="대표기도 회차 선택" class="px-3 py-2.5 rounded-2xl text-sm font-bold bg-slate-50 border border-slate-200 text-slate-900">
+            <option value="오전">오전</option>
+            <option value="오후">오후</option>
+          </select>
+          <button id="prayerPrevSundayBtn" type="button" class="px-3 py-2.5 rounded-2xl text-xs font-extrabold bg-amber-50 text-amber-900 border border-amber-200 active:scale-95">
+            지난 주일
+          </button>
+        </div>
+
+        <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-emerald-900">🙏 해당 날짜·회차 담당자</div>
+            <div class="flex items-center gap-1.5">
+              <button id="scheduleYearPrayerBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white active:scale-95">
+                연간 자동배치
+              </button>
+              <button id="exportPrayerCsvBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-800 border border-slate-200 active:scale-95">
+                CSV 저장
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="prayerMemberSelect" aria-label="대표기도 단원 선택" class="flex-1 px-3 py-2.5 rounded-xl text-sm font-bold bg-white border border-emerald-300 text-slate-900">
+              <option value="">미지정</option>
+            </select>
+            <button id="clearPrayerBtn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 active:scale-95">
+              해제
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 id="prayerScheduleTitle" class="text-base font-extrabold text-slate-900">연간 대표기도 배치표</h3>
+            <p class="text-xs text-slate-500">1주~52주 순차 배치 · 2째주 오후·특별 추가는 색상 구분</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="prayerYearInput" type="number" min="2020" max="2099" class="w-24 px-3 py-2 rounded-xl text-sm font-extrabold border border-slate-300" />
+            <select id="prayerScheduleFilterSelect" class="px-3 py-2 rounded-xl text-sm font-bold border border-slate-300 bg-white">
+              <option value="ALL">전체</option>
+              <option value="오전">오전</option>
+              <option value="오후">오후</option>
+            </select>
+            <button id="regeneratePrayerYearBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white active:scale-95">
+              재배치
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+          <div class="text-xs font-extrabold text-slate-800">+ 배치 일정 추가</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <input id="addPrayerDateInput" type="date" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white" />
+            <select id="addPrayerSlotInput" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white">
+              <option value="오전">오전</option>
+              <option value="오후">오후</option>
+            </select>
+            <select id="addPrayerMemberInput" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white"></select>
+          </div>
+          <button id="addPrayerEntryBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white active:scale-95">
+            배치표에 추가
+          </button>
+        </div>
+
+        <div id="prayerScheduleList" class="space-y-2"></div>
       </div>
     </section>
 
@@ -361,54 +428,6 @@
       <button id="actionExportPdfBtn" type="button" class="w-full py-3.5 rounded-2xl text-sm font-extrabold bg-indigo-600 text-white active:scale-[0.99]">
         📄 PDF 저장 (인쇄 → PDF)
       </button>
-    </div>
-  </div>
-
-  <!-- 연간 대표기도 배치표 모달 -->
-  <div id="prayerScheduleModalBackdrop" class="hidden fixed inset-0 z-50 bg-slate-950/50 flex items-end justify-center">
-    <div class="w-full max-w-xl bg-white rounded-t-3xl p-4 sm:p-5 space-y-3 safe-bottom shadow-2xl max-h-[90vh] flex flex-col">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h3 id="prayerScheduleTitle" class="text-lg font-extrabold text-slate-900">연간 대표기도 배치표</h3>
-          <p class="text-xs text-slate-500">1주~52주 순차 배치 · 2째주 오후·특별 추가는 색상 구분</p>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button type="button" data-open-print="PRAYER" class="open-print-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white">🖨️ 인쇄</button>
-          <button id="closePrayerScheduleModalBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">닫기</button>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <input id="prayerYearInput" type="number" min="2020" max="2099" class="w-24 px-3 py-2 rounded-xl text-sm font-extrabold border border-slate-300" />
-        <select id="prayerScheduleFilterSelect" class="px-3 py-2 rounded-xl text-sm font-bold border border-slate-300 bg-white">
-          <option value="ALL">전체 회차</option>
-          <option value="오전">오전만</option>
-          <option value="오후">오후만</option>
-        </select>
-        <button id="regeneratePrayerYearBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white active:scale-95">
-          자동배치 실행
-        </button>
-        <button id="exportPrayerCsvBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 active:scale-95">
-          CSV 저장
-        </button>
-      </div>
-
-      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
-        <div class="text-xs font-extrabold text-slate-800">+ 배치 일정 추가</div>
-        <div class="grid grid-cols-3 gap-1.5">
-          <input id="addPrayerDateInput" type="date" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white" />
-          <select id="addPrayerSlotInput" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white">
-            <option value="오전">오전</option>
-            <option value="오후">오후</option>
-          </select>
-          <select id="addPrayerMemberInput" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white"></select>
-        </div>
-        <button id="addPrayerEntryBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white active:scale-95">
-          배치표에 추가
-        </button>
-      </div>
-
-      <div id="prayerScheduleList" class="overflow-y-auto space-y-2 pr-0.5"></div>
     </div>
   </div>
 
@@ -532,853 +551,5 @@
     </div>
   </div>
 
-  <!-- 스마트폰 하단 고정 탭바 (5탭: 메인 / 출석부 / 오케스트라 / 통계 / DB) -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 safe-bottom">
-    <div class="max-w-xl mx-auto grid grid-cols-5 px-1 pt-1.5">
-      <button id="topTabMain" type="button" class="py-2 rounded-2xl flex flex-col items-center text-xs font-extrabold text-indigo-600 bg-indigo-50">
-        <span>🏠</span><span>메인</span>
-      </button>
-      <button id="topTabAttendance" type="button" class="py-2 rounded-2xl flex flex-col items-center text-xs font-semibold text-slate-600">
-        <span>👥</span><span>출석부</span>
-      </button>
-      <button id="topTabOrchestra" type="button" class="py-2 rounded-2xl flex flex-col items-center text-xs font-semibold text-slate-600">
-        <span>🎻</span><span>오케스트라</span>
-      </button>
-      <button id="topTabStats" type="button" class="py-2 rounded-2xl flex flex-col items-center text-xs font-semibold text-slate-600">
-        <span>📊</span><span>통계</span>
-      </button>
-      <button id="topTabDb" type="button" class="py-2 rounded-2xl flex flex-col items-center text-xs font-semibold text-slate-600">
-        <span>🗄️</span><span>DB</span>
-      </button>
-    </div>
-  </nav>
-
-  <div id="printSheetArea" aria-hidden="true"></div>
-  <div id="toastBox" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-sm font-semibold shadow-lg whitespace-nowrap"></div>
-
-  <script>
-    const STORAGE_KEY = 'choir_attendance_state_v3';
-    const DEFAULT_SLOTS = ['오전', '오후'];
-    let pendingPrintScope = 'MAIN';
-
-    function formatLocalDate(dateObj) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const d = String(dateObj.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function getSundaysOfYear(year) {
-      const y = Number(year);
-      if (!y || y < 1900 || y > 2999) return [];
-      const cur = new Date(y, 0, 1);
-      while (cur.getDay() !== 0) cur.setDate(cur.getDate() + 1);
-      const dates = [];
-      while (cur.getFullYear() === y) {
-        dates.push(formatLocalDate(cur));
-        cur.setDate(cur.getDate() + 7);
-      }
-      return dates;
-    }
-
-    function getYearWeekNumberMap(year) {
-      const map = new Map();
-      getSundaysOfYear(year).forEach((d, idx) => map.set(d, idx + 1));
-      return map;
-    }
-
-    function formatPrayerWeekNote(dateKey, weekMap) {
-      const weekNum = weekMap?.get(dateKey);
-      return weekNum ? `${weekNum}주` : '-';
-    }
-
-    function isSecondSunday(dateKey) {
-      const day = Number(String(dateKey || '').split('-')[2] || 0);
-      return day >= 8 && day <= 14;
-    }
-
-    function isSpecialOrSecondAfternoon(dateKey, slotName) {
-      if (slotName === '오후' && isSecondSunday(dateKey)) return true;
-      return !DEFAULT_SLOTS.includes(slotName);
-    }
-
-    function getPreviousSundayDateStr(baseDateStr) {
-      const parts = String(baseDateStr || '').split('-').map(Number);
-      const base = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date();
-      const day = base.getDay();
-      base.setDate(base.getDate() - (day === 0 ? 7 : day));
-      return formatLocalDate(base);
-    }
-
-    function normalizeAttendanceMap(rawAttendance) {
-      if (!rawAttendance || typeof rawAttendance !== 'object') return {};
-      const out = {};
-      for (const [dateKey, entry] of Object.entries(rawAttendance)) {
-        if (!entry || typeof entry !== 'object') continue;
-        const values = Object.values(entry);
-        const isLegacyFlat = values.some((v) => typeof v === 'boolean');
-        if (isLegacyFlat) {
-          out[dateKey] = { 오전: { ...entry } };
-        } else {
-          out[dateKey] = {};
-          for (const [slotName, slotMap] of Object.entries(entry)) {
-            if (slotMap && typeof slotMap === 'object') out[dateKey][slotName] = { ...slotMap };
-          }
-        }
-      }
-      return out;
-    }
-
-    function createInitialState() {
-      return {
-        currentChoir: '호산나',
-        currentView: 'MAIN',
-        dbScope: 'CHOIR',
-        selectedDate: formatLocalDate(new Date()),
-        selectedSession: '오전',
-        customSessionsByDate: {},
-        prayerAssignments: {},
-        customColumns: [],
-        choirPrintOptions: { category: true, phone: true, address: false },
-        orchestraPrintOptions: { phone: true, address: true, bank: true, account: true },
-        partFilter: 'ALL',
-        dbFilter: 'ALL',
-        dbSearch: '',
-        attendance: {},
-        orchestraAttendance: {},
-        members: [],
-        orchestraMembers: []
-      };
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('choir_attendance_state_v2');
-        if (!raw) return createInitialState();
-        const parsed = JSON.parse(raw);
-        const init = createInitialState();
-        return {
-          ...init,
-          ...parsed,
-          dbScope: parsed.dbScope === 'ORCHESTRA' ? 'ORCHESTRA' : 'CHOIR',
-          selectedDate: parsed.selectedDate || formatLocalDate(new Date()),
-          selectedSession: parsed.selectedSession || '오전',
-          customSessionsByDate: parsed.customSessionsByDate && typeof parsed.customSessionsByDate === 'object' ? parsed.customSessionsByDate : {},
-          prayerAssignments: parsed.prayerAssignments && typeof parsed.prayerAssignments === 'object' ? parsed.prayerAssignments : {},
-          customColumns: Array.isArray(parsed.customColumns) ? parsed.customColumns.map(String).filter(Boolean) : [],
-          choirPrintOptions: {
-            category: parsed.choirPrintOptions?.category ?? true,
-            phone: parsed.choirPrintOptions?.phone ?? true,
-            address: parsed.choirPrintOptions?.address ?? false
-          },
-          orchestraPrintOptions: {
-            phone: parsed.orchestraPrintOptions?.phone ?? true,
-            address: parsed.orchestraPrintOptions?.address ?? true,
-            bank: parsed.orchestraPrintOptions?.bank ?? true,
-            account: parsed.orchestraPrintOptions?.account ?? true
-          },
-          attendance: normalizeAttendanceMap(parsed.attendance),
-          orchestraAttendance: parsed.orchestraAttendance && typeof parsed.orchestraAttendance === 'object' ? parsed.orchestraAttendance : {},
-          members: Array.isArray(parsed.members) ? parsed.members : [],
-          orchestraMembers: Array.isArray(parsed.orchestraMembers) ? parsed.orchestraMembers : []
-        };
-      } catch {
-        return createInitialState();
-      }
-    }
-
-    let state = loadState();
-    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-    function showToast(msg) {
-      const el = document.getElementById('toastBox');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
-    }
-
-    function escapeHtml(val) {
-      return String(val ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    function normalizePart(part) {
-      const p = String(part || '').trim();
-      if (p === '엘토') return '알토';
-      if (['소프라노', '알토', '테너', '베이스', '기타'].includes(p)) return p;
-      return '기타';
-    }
-
-    function getSortedChoirMembers(choir) {
-      return state.members
-        .filter((m) => m.choir === choir)
-        .slice()
-        .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ko'));
-    }
-
-    function getSortedOrchestraMembers(choir) {
-      return state.orchestraMembers
-        .filter((m) => m.choir === choir)
-        .slice()
-        .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ko'));
-    }
-
-    function getPrayerMemberId(choir, dateKey, slotName) {
-      const year = String(dateKey || '').slice(0, 4);
-      return state.prayerAssignments?.[choir]?.[year]?.[dateKey]?.[slotName] || '';
-    }
-
-    function setPrayerMemberId(choir, dateKey, slotName, memberId) {
-      const year = String(dateKey || '').slice(0, 4);
-      state.prayerAssignments[choir] = state.prayerAssignments[choir] || {};
-      state.prayerAssignments[choir][year] = state.prayerAssignments[choir][year] || {};
-      state.prayerAssignments[choir][year][dateKey] = state.prayerAssignments[choir][year][dateKey] || {};
-      if (memberId) state.prayerAssignments[choir][year][dateKey][slotName] = memberId;
-      else {
-        delete state.prayerAssignments[choir][year][dateKey][slotName];
-        if (!Object.keys(state.prayerAssignments[choir][year][dateKey]).length) delete state.prayerAssignments[choir][year][dateKey];
-      }
-    }
-
-    function assignYearlyPrayersAlphabetically(choir, year) {
-      const sorted = getSortedChoirMembers(choir);
-      if (!sorted.length) {
-        showToast(`${choir}에 등록된 단원이 없습니다.`);
-        return { morningCount: 0, afternoonCount: 0 };
-      }
-      const sundays = getSundaysOfYear(year);
-      const yStr = String(year);
-      state.prayerAssignments[choir] = state.prayerAssignments[choir] || {};
-      state.prayerAssignments[choir][yStr] = {};
-      let seq = 0, morningCount = 0, afternoonCount = 0;
-      sundays.forEach((dateKey) => {
-        state.prayerAssignments[choir][yStr][dateKey] = { 오전: sorted[seq % sorted.length].id };
-        seq += 1; morningCount += 1;
-        if (isSecondSunday(dateKey)) {
-          state.prayerAssignments[choir][yStr][dateKey].오후 = sorted[seq % sorted.length].id;
-          seq += 1; afternoonCount += 1;
-        }
-      });
-      return { morningCount, afternoonCount };
-    }
-
-    function getSlotsForDate(dateKey) {
-      const extra = Array.isArray(state.customSessionsByDate[dateKey]) ? state.customSessionsByDate[dateKey] : [];
-      const savedSlots = state.attendance[dateKey] ? Object.keys(state.attendance[dateKey]) : [];
-      return Array.from(new Set([...DEFAULT_SLOTS, ...savedSlots, ...extra]));
-    }
-
-    function ensureSlotMap(dateKey, slotName) {
-      state.attendance[dateKey] = state.attendance[dateKey] || {};
-      state.attendance[dateKey][slotName] = state.attendance[dateKey][slotName] || {};
-      return state.attendance[dateKey][slotName];
-    }
-
-    function splitCsvLine(line, sep) {
-      if (sep === '\t') return line.split('\t').map((v) => v.trim());
-      const out = []; let cur = ''; let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') { if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; } else inQuotes = !inQuotes; }
-        else if (ch === ',' && !inQuotes) { out.push(cur.trim()); cur = ''; }
-        else cur += ch;
-      }
-      out.push(cur.trim());
-      return out;
-    }
-
-    function parseCsvRows(text, isOrchestra) {
-      const cleaned = String(text || '').replace(/^\uFEFF/, '');
-      const lines = cleaned.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      if (!lines.length) return [];
-      const sep = lines[0].includes('\t') ? '\t' : ',';
-      const firstCols = splitCsvLine(lines[0], sep);
-      const hasHeader = /이름|name|파트|part|악기/i.test(firstCols.join(' '));
-      const rows = hasHeader ? lines.slice(1) : lines;
-
-      return rows.map((line) => {
-        const cols = splitCsvLine(line, sep);
-        if (isOrchestra) {
-          return {
-            choir: cols[0] || state.currentChoir,
-            instrument: cols[1] || '기타',
-            name: cols[2] || '',
-            role: cols[3] || '단원',
-            phone: cols[4] || '',
-            address: cols[5] || '',
-            bank: cols[6] || '',
-            account: cols[7] || '',
-            fee: Number(cols[8] || 0),
-            note: cols[9] || ''
-          };
-        }
-        return {
-          choir: cols[0] || state.currentChoir,
-          part: normalizePart(cols[1] || '기타'),
-          name: cols[2] || '',
-          category: /^(HONORARIUM|사례)/i.test(cols[3] || '') ? 'HONORARIUM' : 'GENERAL',
-          role: cols[4] || '단원',
-          phone: cols[5] || '',
-          fee: Number(cols[6] || 0),
-          bank: cols[7] || '',
-          account: cols[8] || '',
-          note: cols[9] || '',
-          address: cols[10] || ''
-        };
-      }).filter((r) => r.name);
-    }
-
-    function buildExportData(scope) {
-      const choir = state.currentChoir;
-      const dateKey = state.selectedDate || formatLocalDate(new Date());
-      const choirMembers = getSortedChoirMembers(choir);
-      const orchMembers = getSortedOrchestraMembers(choir);
-
-      if (scope === 'ATTENDANCE') {
-        const slots = getSlotsForDate(dateKey);
-        const activeSlot = slots.includes(state.selectedSession) ? state.selectedSession : (slots[0] || '오전');
-        const list = choirMembers.filter((m) => state.partFilter === 'ALL' || m.part === state.partFilter);
-        const opts = state.choirPrintOptions;
-        const headers = ['파트', '이름'];
-        if (opts.category) headers.push('구분');
-        headers.push('직책', '출석여부');
-        if (opts.phone) headers.push('전화번호');
-        if (opts.address) headers.push('주소');
-        headers.push('당일회차');
-
-        return {
-          title: `${choir} 출석부 (일반+사례)`,
-          subtitle: `${dateKey} · ${activeSlot}`,
-          fileBase: `attendance-${choir}-${dateKey}-${activeSlot}`,
-          headers,
-          rows: list.map((m) => {
-            const checked = Boolean(state.attendance[dateKey]?.[activeSlot]?.[m.id]);
-            const dayChecks = slots.filter((s) => Boolean(state.attendance[dateKey]?.[s]?.[m.id])).join('·');
-            const row = [m.part, m.name];
-            if (opts.category) row.push(m.category === 'HONORARIUM' ? '사례' : '일반');
-            row.push(m.role || '단원', checked ? '출석(O)' : '미체크');
-            if (opts.phone) row.push(m.phone || '-');
-            if (opts.address) row.push(m.address || '-');
-            row.push(dayChecks || '-');
-            return row;
-          })
-        };
-      }
-
-      if (scope === 'ORCHESTRA') {
-        const opts = state.orchestraPrintOptions;
-        const dayMap = state.orchestraAttendance[dateKey] || {};
-        const headers = ['악기', '이름', '직책', '출석여부'];
-        if (opts.phone) headers.push('전화번호');
-        if (opts.address) headers.push('주소');
-        if (opts.bank) headers.push('은행명');
-        if (opts.account) headers.push('계좌번호');
-
-        return {
-          title: `${choir} 오케스트라 출석부`,
-          subtitle: `${dateKey} · 총 ${orchMembers.length}명`,
-          fileBase: `orchestra-attendance-${choir}-${dateKey}`,
-          headers,
-          rows: orchMembers.map((m) => {
-            const checked = Boolean(dayMap[m.id]);
-            const row = [m.instrument || '-', m.name, m.role || '단원', checked ? '출석(O)' : '미체크'];
-            if (opts.phone) row.push(m.phone || '-');
-            if (opts.address) row.push(m.address || '-');
-            if (opts.bank) row.push(m.bank || '-');
-            if (opts.account) row.push(m.account || '-');
-            return row;
-          })
-        };
-      }
-
-      if (scope === 'PRAYER') {
-        const year = Number(document.getElementById('prayerYearInput').value) || Number(dateKey.slice(0, 4)) || new Date().getFullYear();
-        const filterSlot = document.getElementById('prayerScheduleFilterSelect').value || 'ALL';
-        const choirYearMap = state.prayerAssignments?.[choir]?.[String(year)] || {};
-        const memberMap = new Map(choirMembers.map((m) => [m.id, m]));
-        const weekMap = getYearWeekNumberMap(year);
-        const dates = Array.from(new Set([...getSundaysOfYear(year), ...Object.keys(choirYearMap)])).filter((d) => d.startsWith(`${year}-`)).sort();
-        const rows = [];
-        dates.forEach((d) => {
-          const daySlots = choirYearMap[d] || {};
-          const slotKeys = Object.keys(daySlots).length ? Object.keys(daySlots) : ['오전'];
-          slotKeys.forEach((slotName) => {
-            if (filterSlot !== 'ALL' && slotName !== filterSlot) return;
-            const m = memberMap.get(daySlots[slotName] || '');
-            rows.push([d, slotName, formatPrayerWeekNote(d, weekMap), m?.part || '-', m?.name || '미배치']);
-          });
-        });
-        return {
-          title: `${choir} ${year}년 대표기도 배치표`,
-          subtitle: `회차필터: ${filterSlot} · 1~${weekMap.size || 52}주 순차 배치`,
-          fileBase: `prayer-${choir}-${year}`,
-          headers: ['날짜', '회차', '비고', '파트', '담당자'],
-          rows
-        };
-      }
-
-      if (scope === 'DB') {
-        const q = state.dbSearch.trim().toLowerCase();
-        if (state.dbScope === 'ORCHESTRA') {
-          const rows = orchMembers.filter((m) => !q || [m.name, m.instrument, m.role, m.phone, m.address, m.bank, m.account, m.note].some((v) => String(v || '').toLowerCase().includes(q)));
-          return {
-            title: `${choir} 오케스트라 DB`,
-            subtitle: `총 ${rows.length}명`,
-            fileBase: `orchestra-db-${choir}-${dateKey}`,
-            headers: ['악기', '이름', '직책', '전화번호', '주소', '은행명', '계좌번호', ...state.customColumns, '비고'],
-            rows: rows.map((m) => [m.instrument || '-', m.name, m.role || '단원', m.phone || '-', m.address || '-', m.bank || '-', m.account || '-', ...state.customColumns.map((c) => m.extraFields?.[c] || '-'), m.note || '-'])
-          };
-        }
-        const rows = choirMembers
-          .filter((m) => state.dbFilter === 'ALL' || m.category === state.dbFilter)
-          .filter((m) => !q || [m.name, m.part, m.role, m.phone, m.address, m.bank, m.account, m.note].some((v) => String(v || '').toLowerCase().includes(q)));
-        return {
-          title: `${choir} 단원 명단 DB`,
-          subtitle: `필터: ${state.dbFilter} · ${rows.length}명`,
-          fileBase: `members-${choir}-${dateKey}`,
-          headers: ['파트', '이름', '구분', '직책', '전화번호', '주소', '은행명', '계좌번호', ...state.customColumns, '비고'],
-          rows: rows.map((m) => [m.part, m.name, m.category === 'HONORARIUM' ? '사례' : '일반', m.role || '단원', m.phone || '-', m.address || '-', m.bank || '-', m.account || '-', ...state.customColumns.map((c) => m.extraFields?.[c] || '-'), m.note || '-'])
-        };
-      }
-
-      const parts = ['소프라노', '알토', '테너', '베이스', '기타'];
-      if (scope === 'STATS') {
-        return {
-          title: `${choir} 파트·오케스트라 통계`,
-          subtitle: `기준일 ${dateKey}`,
-          fileBase: `stats-${choir}-${dateKey}`,
-          headers: ['구분', '인원수'],
-          rows: [
-            ...parts.map((p) => [`성가대 · ${p}`, `${choirMembers.filter((m) => m.part === p).length}명`]),
-            ['오케스트라 합계', `${orchMembers.length}명`]
-          ]
-        };
-      }
-
-      return {
-        title: `${choir} 요약`,
-        subtitle: `기준일 ${dateKey}`,
-        fileBase: `summary-${choir}-${dateKey}`,
-        headers: ['항목', '값'],
-        rows: [
-          ['성가대 (일반+사례)', `${choirMembers.length}명`],
-          ['오케스트라', `${orchMembers.length}명`]
-        ]
-      };
-    }
-
-    function syncPrintSheetArea(data) {
-      document.getElementById('printSheetArea').innerHTML = `
-        <div style="font-family:'Malgun Gothic',sans-serif;">
-          <h2 style="font-size:16pt;font-weight:800;margin:0 0 4px 0;">${escapeHtml(data.title)}</h2>
-          <div style="font-size:10pt;color:#475569;margin-bottom:10px;">${escapeHtml(data.subtitle)}</div>
-          <table>
-            <thead><tr>${data.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
-            <tbody>${data.rows.map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody>
-          </table>
-        </div>`;
-    }
-
-    function exportAsExcel(data) {
-      const tableHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8" /></head><body><h3>${escapeHtml(data.title)}</h3><p>${escapeHtml(data.subtitle)}</p><table border="1"><thead><tr>${data.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${data.rows.map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`;
-      const blob = new Blob(['\uFEFF' + tableHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `${data.fileBase}.xls`; a.click(); URL.revokeObjectURL(url);
-      showToast('엑셀(.xls) 파일을 저장했습니다.');
-    }
-
-    function exportAsJpg(data) {
-      const colCount = Math.max(data.headers.length, 1);
-      const colWidth = Math.max(115, Math.floor(1240 / colCount));
-      const canvas = document.createElement('canvas');
-      canvas.width = colWidth * colCount + 80;
-      canvas.height = 130 + (data.rows.length + 1) * 36 + 40;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return showToast('JPG 생성을 지원하지 않습니다.');
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 26px sans-serif'; ctx.fillText(data.title, 40, 52);
-      ctx.fillStyle = '#475569'; ctx.font = '16px sans-serif'; ctx.fillText(data.subtitle, 40, 84);
-      const startY = 112;
-      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(40, startY, colWidth * colCount, 36);
-      ctx.strokeStyle = '#94a3b8'; ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#0f172a';
-      data.headers.forEach((h, i) => { const x = 40 + i * colWidth; ctx.strokeRect(x, startY, colWidth, 36); ctx.fillText(String(h), x + 8, startY + 23); });
-      ctx.font = '14px sans-serif';
-      data.rows.forEach((row, rIdx) => {
-        const y = startY + (rIdx + 1) * 36;
-        row.forEach((cell, cIdx) => {
-          const x = 40 + cIdx * colWidth;
-          ctx.fillStyle = rIdx % 2 === 1 ? '#f8fafc' : '#ffffff'; ctx.fillRect(x, y, colWidth, 36);
-          ctx.strokeRect(x, y, colWidth, 36);
-          ctx.fillStyle = '#0f172a'; ctx.fillText(String(cell ?? ''), x + 8, y + 23);
-        });
-      });
-      const a = document.createElement('a'); a.href = canvas.toDataURL('image/jpeg', 0.92); a.download = `${data.fileBase}.jpg`; a.click();
-      showToast('JPG 이미지를 저장했습니다.');
-    }
-
-    function openMemberModal(member, scopeOverride) {
-      const scope = scopeOverride || (member?.instrument !== undefined ? 'ORCHESTRA' : state.dbScope);
-      const isOrch = scope === 'ORCHESTRA';
-      document.getElementById('memberTargetScope').value = scope;
-      document.getElementById('memberModalTitle').textContent = member ? (isOrch ? '오케스트라 단원 수정' : '단원 수정') : (isOrch ? '오케스트라 단원 추가' : '단원 추가');
-      document.getElementById('memberEditId').value = member?.id || '';
-      document.getElementById('memberChoirInput').value = member?.choir || state.currentChoir;
-      document.getElementById('memberPartWrap').classList.toggle('hidden', isOrch);
-      document.getElementById('memberInstrumentWrap').classList.toggle('hidden', !isOrch);
-      document.getElementById('memberCategoryWrap').classList.toggle('hidden', isOrch);
-      document.getElementById('memberPartInput').value = normalizePart(member?.part || '소프라노');
-      document.getElementById('memberInstrumentInput').value = member?.instrument || '';
-      document.getElementById('memberNameInput').value = member?.name || '';
-      document.getElementById('memberCategoryInput').value = member?.category || 'GENERAL';
-      document.getElementById('memberRoleInput').value = member?.role || '단원';
-      document.getElementById('memberPhoneInput').value = member?.phone || '';
-      document.getElementById('memberAddressInput').value = member?.address || '';
-      document.getElementById('memberFeeInput').value = Number(member?.fee || 0);
-      document.getElementById('memberBankInput').value = member?.bank || '';
-      document.getElementById('memberAccountInput').value = member?.account || '';
-      document.getElementById('memberNoteInput').value = member?.note || '';
-      document.getElementById('memberCustomFieldsContainer').innerHTML = state.customColumns.map((colName) => `
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">${escapeHtml(colName)}</label>
-          <input type="text" data-custom-col="${escapeHtml(colName)}" value="${escapeHtml(member?.extraFields?.[colName] || '')}" class="member-custom-input w-full px-3 py-2.5 rounded-2xl text-sm border border-slate-300" />
-        </div>`).join('');
-      memberModal.classList.remove('hidden');
-    }
-
-    function renderPrayerScheduleModal() {
-      const year = Number(document.getElementById('prayerYearInput').value) || Number(String(state.selectedDate || '').slice(0, 4)) || new Date().getFullYear();
-      const filterSlot = document.getElementById('prayerScheduleFilterSelect').value || 'ALL';
-      const sortedMembers = getSortedChoirMembers(state.currentChoir);
-      const choirYearMap = state.prayerAssignments?.[state.currentChoir]?.[String(year)] || {};
-      const weekMap = getYearWeekNumberMap(year);
-      const dates = Array.from(new Set([...getSundaysOfYear(year), ...Object.keys(choirYearMap)])).filter((d) => d.startsWith(`${year}-`)).sort();
-      const entries = [];
-      dates.forEach((dateKey) => {
-        const daySlots = choirYearMap[dateKey] || {};
-        const slotKeys = Object.keys(daySlots).length ? Object.keys(daySlots) : (filterSlot === '오후' ? [] : ['오전']);
-        slotKeys.forEach((slotName) => {
-          if (filterSlot !== 'ALL' && slotName !== filterSlot) return;
-          entries.push({ dateKey, slotName, memberId: daySlots[slotName] || '' });
-        });
-      });
-
-      document.getElementById('addPrayerMemberInput').innerHTML = `<option value="">담당자 선택</option>` + sortedMembers.map((m) => `<option value="${m.id}">${m.name} (${m.part})</option>`).join('');
-      document.getElementById('prayerScheduleTitle').textContent = `${state.currentChoir} ${year}년 대표기도 배치표`;
-      document.getElementById('prayerScheduleList').innerHTML = entries.length ? entries.map((entry) => {
-        const highlighted = isSpecialOrSecondAfternoon(entry.dateKey, entry.slotName);
-        const cardClass = highlighted ? 'rounded-2xl bg-amber-50/90 border-2 border-amber-300 p-3 space-y-2' : 'rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2';
-        const badgeClass = highlighted ? 'bg-amber-500 text-white' : (entry.slotName === '오후' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800');
-        const optionsHtml = `<option value="">미배치</option>` + sortedMembers.map((m) => `<option value="${m.id}" ${m.id === entry.memberId ? 'selected' : ''}>${m.name} (${m.part})</option>`).join('');
-        return `<div class="${cardClass}"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5 flex-wrap"><span class="text-sm font-extrabold text-slate-900">${entry.dateKey}</span><span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${badgeClass}">${escapeHtml(entry.slotName)}</span><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">${escapeHtml(formatPrayerWeekNote(entry.dateKey, weekMap))}</span></div><button type="button" data-p-date="${entry.dateKey}" data-p-slot="${entry.slotName}" class="prayer-del-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700">삭제</button></div><select data-p-date="${entry.dateKey}" data-p-slot="${entry.slotName}" class="prayer-edit-select w-full px-3 py-2 rounded-xl text-sm font-bold bg-white border border-slate-300 text-slate-900">${optionsHtml}</select></div>`;
-      }).join('') : `<div class="py-8 text-center text-sm text-slate-500">배치된 일정이 없습니다.</div>`;
-
-      document.querySelectorAll('.prayer-edit-select').forEach((sel) => sel.addEventListener('change', () => { setPrayerMemberId(state.currentChoir, sel.dataset.pDate, sel.dataset.pSlot, sel.value); saveState(); render(); showToast('배치를 수정했습니다.'); }));
-      document.querySelectorAll('.prayer-del-btn').forEach((btn) => btn.addEventListener('click', () => { setPrayerMemberId(state.currentChoir, btn.dataset.pDate, btn.dataset.pSlot, ''); saveState(); renderPrayerScheduleModal(); render(); showToast('배치 일정을 삭제했습니다.'); }));
-    }
-
-    function syncBottomTabs() {
-      const map = [
-        ['topTabMain', state.currentView === 'MAIN'],
-        ['topTabAttendance', state.currentView === 'ATTENDANCE'],
-        ['topTabOrchestra', state.currentView === 'ORCHESTRA'],
-        ['topTabStats', state.currentView === 'STATS'],
-        ['topTabDb', state.currentView === 'DB']
-      ];
-      map.forEach(([id, active]) => {
-        document.getElementById(id).className = active
-          ? 'py-2 rounded-2xl flex flex-col items-center text-xs font-extrabold text-indigo-600 bg-indigo-50'
-          : 'py-2 rounded-2xl flex flex-col items-center text-xs font-semibold text-slate-600';
-      });
-    }
-
-    function setView(view) {
-      state.currentView = view;
-      ['viewMain', 'viewAttendance', 'viewOrchestra', 'viewStats', 'viewDb'].forEach((id) => document.getElementById(id).classList.add('hidden'));
-      const map = { MAIN: 'viewMain', ATTENDANCE: 'viewAttendance', ORCHESTRA: 'viewOrchestra', STATS: 'viewStats', DB: 'viewDb' };
-      document.getElementById(map[view] || 'viewMain').classList.remove('hidden');
-      syncBottomTabs();
-      render();
-    }
-
-    function render() {
-      const choir = state.currentChoir;
-      const choirMembers = state.members.filter((m) => m.choir === choir);
-      const sortedChoirMembers = getSortedChoirMembers(choir);
-      const orchMembers = getSortedOrchestraMembers(choir);
-      const dateKey = state.selectedDate || formatLocalDate(new Date());
-
-      document.getElementById('choirHeaderTitle').textContent = choir;
-      document.getElementById('mainWelcomeTitle').textContent = `${choir} 성가대`;
-      document.getElementById('mainGeneralCountBadge').textContent = `${choirMembers.length}명`;
-      document.getElementById('mainOrchestraCountBadge').textContent = `${orchMembers.length}명`;
-      document.getElementById('statusSummaryLabel').textContent = `성가대 ${choirMembers.length}명 · 오케스트라 ${orchMembers.length}명`;
-
-      if (state.currentView === 'ATTENDANCE') {
-        document.getElementById('choirPrintCategoryCheckbox').checked = Boolean(state.choirPrintOptions.category);
-        document.getElementById('choirPrintPhoneCheckbox').checked = Boolean(state.choirPrintOptions.phone);
-        document.getElementById('choirPrintAddressCheckbox').checked = Boolean(state.choirPrintOptions.address);
-        document.getElementById('attDateInput').value = dateKey;
-
-        const slots = getSlotsForDate(dateKey);
-        if (!slots.includes(state.selectedSession)) state.selectedSession = slots[0] || '오전';
-        const activeSlot = state.selectedSession;
-        const list = choirMembers.filter((m) => state.partFilter === 'ALL' || m.part === state.partFilter);
-        const slotMap = ensureSlotMap(dateKey, activeSlot);
-        const checkedCount = list.filter((m) => Boolean(slotMap[m.id])).length;
-
-        document.getElementById('sessionSlotsBar').innerHTML = slots.map((slot) => {
-          const cnt = list.filter((m) => Boolean(state.attendance[dateKey]?.[slot]?.[m.id])).length;
-          return `<button type="button" data-slot="${slot}" class="slot-btn px-3.5 py-2 rounded-2xl text-xs font-extrabold border ${slot === activeSlot ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200'}">${slot} (${cnt})</button>`;
-        }).join('');
-        document.querySelectorAll('.slot-btn').forEach((btn) => btn.addEventListener('click', () => { state.selectedSession = btn.dataset.slot; saveState(); render(); }));
-
-        const currentPrayerId = getPrayerMemberId(choir, dateKey, activeSlot);
-        const pSel = document.getElementById('prayerMemberSelect');
-        pSel.innerHTML = `<option value="">미지정</option>` + sortedChoirMembers.map((m) => `<option value="${m.id}">${m.name} (${m.part})</option>`).join('');
-        pSel.value = currentPrayerId;
-        document.getElementById('prayerSlotCaption').textContent = `${dateKey} · ${activeSlot} 기준 (가나다순 ${sortedChoirMembers.length}명)`;
-        document.getElementById('attendanceHeading').textContent = `출석부 · 일반+사례 (${list.length}명)`;
-        document.getElementById('attendanceSummaryLabel').textContent = `${dateKey} · ${activeSlot} 출석 ${checkedCount} / ${list.length}명`;
-
-        document.getElementById('attendanceContentArea').innerHTML = list.length ? list.map((m) => {
-          const checked = Boolean(slotMap[m.id]);
-          const isHonor = m.category === 'HONORARIUM';
-          return `<button type="button" data-att-id="${m.id}" class="att-row-btn w-full flex items-center justify-between px-4 py-3.5 rounded-2xl border ${checked ? 'bg-indigo-50 border-indigo-200' : 'bg-white border-slate-200'}"><div class="text-left"><div class="flex items-center gap-1.5 flex-wrap"><span class="text-base font-extrabold text-slate-900">${m.name}</span><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isHonor ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'}">${isHonor ? '사례' : '일반'}</span>${currentPrayerId === m.id ? '<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">대표기도</span>' : ''}</div><div class="text-xs text-slate-500">${m.part} · ${m.role}${m.phone ? ' · ' + m.phone : ''}</div></div><span class="px-3.5 py-1.5 rounded-xl text-sm font-extrabold ${checked ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'}">${checked ? `${activeSlot} O` : '미체크'}</span></button>`;
-        }).join('') : `<div class="py-8 text-center text-sm text-slate-500">등록된 성가대 단원이 없습니다.</div>`;
-        document.querySelectorAll('.att-row-btn').forEach((btn) => btn.addEventListener('click', () => { const id = btn.dataset.attId; slotMap[id] = !slotMap[id]; saveState(); render(); }));
-      }
-
-      if (state.currentView === 'ORCHESTRA') {
-        document.getElementById('orchPrintPhoneCheckbox').checked = Boolean(state.orchestraPrintOptions.phone);
-        document.getElementById('orchPrintAddressCheckbox').checked = Boolean(state.orchestraPrintOptions.address);
-        document.getElementById('orchPrintBankCheckbox').checked = Boolean(state.orchestraPrintOptions.bank);
-        document.getElementById('orchPrintAccountCheckbox').checked = Boolean(state.orchestraPrintOptions.account);
-        document.getElementById('orchDateInput').value = dateKey;
-
-        state.orchestraAttendance[dateKey] = state.orchestraAttendance[dateKey] || {};
-        const dayMap = state.orchestraAttendance[dateKey];
-        const checkedCount = orchMembers.filter((m) => Boolean(dayMap[m.id])).length;
-        document.getElementById('orchestraHeading').textContent = `오케스트라 출석부 (${orchMembers.length}명)`;
-        document.getElementById('orchestraSummaryLabel').textContent = `${dateKey} · 출석 ${checkedCount} / ${orchMembers.length}명`;
-
-        document.getElementById('orchestraAttendanceArea').innerHTML = orchMembers.length ? orchMembers.map((m) => {
-          const checked = Boolean(dayMap[m.id]);
-          return `<button type="button" data-orch-id="${m.id}" class="orch-row-btn w-full flex items-center justify-between px-4 py-3.5 rounded-2xl border ${checked ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200'}"><div class="text-left"><div class="text-base font-extrabold text-slate-900">${m.name} <span class="text-xs font-bold text-amber-800">(${m.instrument || '악기'})</span></div><div class="text-xs text-slate-500">${m.role || '단원'}${m.phone ? ' · ' + m.phone : ''}${(m.bank || m.account) ? ' · ' + (m.bank || '') + ' ' + (m.account || '') : ''}</div></div><span class="px-3.5 py-1.5 rounded-xl text-sm font-extrabold ${checked ? 'bg-amber-600 text-white' : 'bg-slate-100 text-slate-500'}">${checked ? '출석 O' : '미체크'}</span></button>`;
-        }).join('') : `<div class="py-8 text-center text-sm text-slate-500">오케스트라 단원이 없습니다. <strong>DB 관리</strong>에서 추가하세요.</div>`;
-        document.querySelectorAll('.orch-row-btn').forEach((btn) => btn.addEventListener('click', () => { const id = btn.dataset.orchId; dayMap[id] = !dayMap[id]; saveState(); render(); }));
-      }
-
-      if (state.currentView === 'DB') {
-        const isOrch = state.dbScope === 'ORCHESTRA';
-        document.getElementById('dbHeading').textContent = isOrch ? '오케스트라 단원 DB' : '성가대 단원 DB';
-        document.getElementById('dbScopeChoirBtn').className = !isOrch ? 'py-2.5 rounded-2xl text-sm font-extrabold bg-slate-900 text-white' : 'py-2.5 rounded-2xl text-sm font-bold bg-slate-100 text-slate-700';
-        document.getElementById('dbScopeOrchestraBtn').className = isOrch ? 'py-2.5 rounded-2xl text-sm font-extrabold bg-amber-600 text-white' : 'py-2.5 rounded-2xl text-sm font-bold bg-slate-100 text-slate-700';
-        document.getElementById('choirDbFilterBar').classList.toggle('hidden', isOrch);
-
-        document.getElementById('customColumnsList').innerHTML = state.customColumns.length
-          ? state.customColumns.map((colName) => `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-900 border border-indigo-200 text-xs font-extrabold">${escapeHtml(colName)}<button type="button" data-del-col="${escapeHtml(colName)}" class="del-col-btn text-rose-600 font-black">×</button></span>`).join('')
-          : `<span class="text-xs text-slate-400">추가된 열이 없습니다.</span>`;
-        document.querySelectorAll('.del-col-btn').forEach((btn) => btn.addEventListener('click', () => {
-          const colName = btn.dataset.delCol;
-          if (!confirm(`'${colName}' 열을 삭제할까요?`)) return;
-          state.customColumns = state.customColumns.filter((c) => c !== colName);
-          saveState(); render();
-        }));
-
-        const q = state.dbSearch.trim().toLowerCase();
-        const rows = (isOrch ? orchMembers : sortedChoirMembers.filter((m) => state.dbFilter === 'ALL' || m.category === state.dbFilter))
-          .filter((m) => !q || [m.name, m.part, m.instrument, m.role, m.phone, m.address, m.bank, m.account, m.note].some((v) => String(v || '').toLowerCase().includes(q)));
-
-        document.getElementById('dbTableContainer').innerHTML = rows.length ? rows.map((m) => {
-          const info = [m.phone ? `📞 ${m.phone}` : '', m.address ? `📍 ${m.address}` : '', (m.bank || m.account) ? `🏦 ${m.bank || ''} ${m.account || ''}`.trim() : ''].filter(Boolean).join(' · ');
-          return `<div class="flex items-start justify-between gap-2 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200"><div class="min-w-0"><div class="text-base font-extrabold text-slate-900 truncate">${m.name} <span class="text-xs font-bold text-slate-500">${isOrch ? (m.instrument || '') : (m.category === 'HONORARIUM' ? '사례' : '일반')}</span></div><div class="text-xs text-slate-500 truncate">${isOrch ? '' : m.part + ' · '}${m.role || '단원'}${m.note ? ' · ' + m.note : ''}</div>${info ? `<div class="text-[11px] text-slate-600 mt-1 break-all">${escapeHtml(info)}</div>` : ''}</div><div class="flex items-center gap-1.5 shrink-0"><button type="button" data-edit-id="${m.id}" class="edit-member-btn text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800">수정</button><button type="button" data-del-id="${m.id}" class="del-member-btn text-xs font-bold px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700">삭제</button></div></div>`;
-        }).join('') : `<div class="py-8 text-center text-sm text-slate-500">표시할 단원이 없습니다.</div>`;
-
-        document.querySelectorAll('.edit-member-btn').forEach((btn) => btn.addEventListener('click', () => {
-          const list = isOrch ? state.orchestraMembers : state.members;
-          const target = list.find((m) => m.id === btn.dataset.editId);
-          if (target) openMemberModal(target, state.dbScope);
-        }));
-        document.querySelectorAll('.del-member-btn').forEach((btn) => btn.addEventListener('click', () => {
-          const list = isOrch ? state.orchestraMembers : state.members;
-          const target = list.find((m) => m.id === btn.dataset.delId);
-          if (!target || !confirm(`${target.name} 단원을 삭제할까요?`)) return;
-          if (isOrch) state.orchestraMembers = state.orchestraMembers.filter((m) => m.id !== target.id);
-          else state.members = state.members.filter((m) => m.id !== target.id);
-          saveState(); render(); showToast(`${target.name} 단원을 삭제했습니다.`);
-        }));
-      }
-
-      if (state.currentView === 'STATS') {
-        const parts = ['소프라노', '알토', '테너', '베이스', '기타'];
-        document.getElementById('statsContentArea').innerHTML = `
-          <div class="space-y-2">
-            ${parts.map((p) => `<div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-50 border"><span class="text-sm font-bold">${p}</span><span class="text-base font-extrabold">${choirMembers.filter((m) => m.part === p).length}명</span></div>`).join('')}
-            <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-amber-50 border border-amber-200"><span class="text-sm font-extrabold text-amber-900">오케스트라</span><span class="text-base font-extrabold text-amber-950">${orchMembers.length}명</span></div>
-          </div>`;
-      }
-    }
-
-    const backupSheet = document.getElementById('backupSheetBackdrop');
-    const memberModal = document.getElementById('memberModalBackdrop');
-    const prayerScheduleModal = document.getElementById('prayerScheduleModalBackdrop');
-    const printActionSheet = document.getElementById('printActionSheetBackdrop');
-
-    document.querySelectorAll('.open-print-btn').forEach((btn) => btn.addEventListener('click', () => {
-      pendingPrintScope = btn.dataset.openPrint || state.currentView;
-      const data = buildExportData(pendingPrintScope);
-      document.getElementById('printSheetModalTitle').textContent = `🖨️ ${data.title}`;
-      document.getElementById('printSheetModalDesc').textContent = data.subtitle;
-      document.getElementById('printSheetOptionsSummary').textContent = `포함 열: ${data.headers.join(' · ')}`;
-      printActionSheet.classList.remove('hidden');
-    }));
-    document.getElementById('closePrintActionSheetBtn').addEventListener('click', () => printActionSheet.classList.add('hidden'));
-    printActionSheet.addEventListener('click', (e) => { if (e.target === printActionSheet) printActionSheet.classList.add('hidden'); });
-    document.getElementById('actionPrintNowBtn').addEventListener('click', () => { syncPrintSheetArea(buildExportData(pendingPrintScope)); printActionSheet.classList.add('hidden'); setTimeout(() => window.print(), 80); });
-    document.getElementById('actionExportPdfBtn').addEventListener('click', () => { syncPrintSheetArea(buildExportData(pendingPrintScope)); printActionSheet.classList.add('hidden'); showToast('인쇄 창에서 "PDF로 저장"을 선택하세요.'); setTimeout(() => window.print(), 120); });
-    document.getElementById('actionExportExcelBtn').addEventListener('click', () => { exportAsExcel(buildExportData(pendingPrintScope)); printActionSheet.classList.add('hidden'); });
-    document.getElementById('actionExportJpgBtn').addEventListener('click', () => { exportAsJpg(buildExportData(pendingPrintScope)); printActionSheet.classList.add('hidden'); });
-
-    [['choirPrintCategoryCheckbox', 'category'], ['choirPrintPhoneCheckbox', 'phone'], ['choirPrintAddressCheckbox', 'address']].forEach(([id, key]) => {
-      document.getElementById(id).addEventListener('change', (e) => { state.choirPrintOptions[key] = e.target.checked; saveState(); });
-    });
-    [['orchPrintPhoneCheckbox', 'phone'], ['orchPrintAddressCheckbox', 'address'], ['orchPrintBankCheckbox', 'bank'], ['orchPrintAccountCheckbox', 'account']].forEach(([id, key]) => {
-      document.getElementById(id).addEventListener('change', (e) => { state.orchestraPrintOptions[key] = e.target.checked; saveState(); });
-    });
-
-    document.getElementById('dbScopeChoirBtn').addEventListener('click', () => { state.dbScope = 'CHOIR'; saveState(); render(); });
-    document.getElementById('dbScopeOrchestraBtn').addEventListener('click', () => { state.dbScope = 'ORCHESTRA'; saveState(); render(); });
-    document.getElementById('goOrchestraDbBtn').addEventListener('click', () => { state.dbScope = 'ORCHESTRA'; saveState(); setView('DB'); });
-
-    document.getElementById('addCustomColumnBtn').addEventListener('click', () => {
-      const input = document.getElementById('newCustomColumnInput');
-      const name = input.value.trim();
-      if (!name || state.customColumns.includes(name)) return showToast('열 이름을 확인하세요.');
-      state.customColumns.push(name); input.value = ''; saveState(); render(); showToast(`'${name}' 열 추가`);
-    });
-
-    document.getElementById('openAddMemberBtn').addEventListener('click', () => openMemberModal(null, state.dbScope));
-    document.getElementById('closeMemberModalBtn').addEventListener('click', () => memberModal.classList.add('hidden'));
-    memberModal.addEventListener('click', (e) => { if (e.target === memberModal) memberModal.classList.add('hidden'); });
-
-    document.getElementById('memberForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const scope = document.getElementById('memberTargetScope').value;
-      const editId = document.getElementById('memberEditId').value.trim();
-      const name = document.getElementById('memberNameInput').value.trim();
-      if (!name) return;
-      const extraFields = {};
-      document.querySelectorAll('.member-custom-input').forEach((inp) => { if (inp.dataset.customCol) extraFields[inp.dataset.customCol] = inp.value.trim(); });
-
-      if (scope === 'ORCHESTRA') {
-        const payload = {
-          choir: document.getElementById('memberChoirInput').value,
-          instrument: document.getElementById('memberInstrumentInput').value.trim() || '기타',
-          name,
-          role: document.getElementById('memberRoleInput').value.trim() || '단원',
-          phone: document.getElementById('memberPhoneInput').value.trim(),
-          address: document.getElementById('memberAddressInput').value.trim(),
-          fee: Number(document.getElementById('memberFeeInput').value || 0),
-          bank: document.getElementById('memberBankInput').value.trim(),
-          account: document.getElementById('memberAccountInput').value.trim(),
-          note: document.getElementById('memberNoteInput').value.trim(),
-          extraFields
-        };
-        if (editId) state.orchestraMembers = state.orchestraMembers.map((m) => (m.id === editId ? { ...m, ...payload } : m));
-        else state.orchestraMembers.push({ id: `o-${Date.now()}`, ...payload });
-      } else {
-        const payload = {
-          choir: document.getElementById('memberChoirInput').value,
-          part: normalizePart(document.getElementById('memberPartInput').value),
-          name,
-          category: document.getElementById('memberCategoryInput').value,
-          role: document.getElementById('memberRoleInput').value.trim() || '단원',
-          phone: document.getElementById('memberPhoneInput').value.trim(),
-          address: document.getElementById('memberAddressInput').value.trim(),
-          fee: Number(document.getElementById('memberFeeInput').value || 0),
-          bank: document.getElementById('memberBankInput').value.trim(),
-          account: document.getElementById('memberAccountInput').value.trim(),
-          note: document.getElementById('memberNoteInput').value.trim(),
-          extraFields
-        };
-        if (editId) state.members = state.members.map((m) => (m.id === editId ? { ...m, ...payload } : m));
-        else state.members.push({ id: `m-${Date.now()}`, ...payload });
-      }
-      saveState(); memberModal.classList.add('hidden'); render(); showToast(`${name} 단원을 저장했습니다.`);
-    });
-
-    function handleCsvUpload(ev) {
-      const file = ev.target.files?.[0];
-      if (!file) return;
-      const isOrch = state.dbScope === 'ORCHESTRA';
-      const reader = new FileReader();
-      reader.onload = () => {
-        const rows = parseCsvRows(reader.result, isOrch);
-        if (!rows.length) return showToast('유효한 CSV 행이 없습니다.');
-        const target = isOrch ? state.orchestraMembers : state.members;
-        rows.forEach((r, i) => target.push({ id: `${isOrch ? 'o' : 'm'}-${Date.now()}-${i}`, ...r }));
-        saveState(); backupSheet.classList.add('hidden'); render(); showToast(`${rows.length}명 CSV 병합 완료`);
-      };
-      reader.readAsText(file, 'utf-8');
-      ev.target.value = '';
-    }
-    document.getElementById('importCsvFileInput').addEventListener('change', handleCsvUpload);
-    document.getElementById('importCsvFileSheetInput').addEventListener('change', handleCsvUpload);
-
-    document.getElementById('downloadCsvTemplateBtn').addEventListener('click', () => {
-      const isOrch = state.dbScope === 'ORCHESTRA';
-      const csv = isOrch
-        ? '찬양대,악기,이름,직책,전화번호,주소,은행명,계좌번호,사례비,비고\n호산나,바이올린,김연주,악장,010-1234-5678,서울시,신한,110-123-456789,50000,정기'
-        : '찬양대,파트,이름,구분,직책,전화번호,사례비,은행명,계좌번호,비고,주소\n호산나,소프라노,홍길동,GENERAL,단원,010-0000-0000,0,국민,000-00-000000,NO.1,서울시';
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = isOrch ? 'orchestra-template.csv' : 'members-template.csv'; a.click();
-    });
-
-    document.getElementById('openBackupSheetBtn').addEventListener('click', () => backupSheet.classList.remove('hidden'));
-    document.getElementById('closeBackupSheetBtn').addEventListener('click', () => backupSheet.classList.add('hidden'));
-    backupSheet.addEventListener('click', (e) => { if (e.target === backupSheet) backupSheet.classList.add('hidden'); });
-    document.getElementById('exportJsonBtn').addEventListener('click', () => { const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), state }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `choir-orchestra-backup-${formatLocalDate(new Date())}.json`; a.click(); showToast('JSON 백업 완료'); });
-    document.getElementById('importJsonInput').addEventListener('change', (e) => { const file = e.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(reader.result); if (parsed?.state) { state = { ...createInitialState(), ...parsed.state }; saveState(); backupSheet.classList.add('hidden'); render(); showToast('JSON 복원 완료'); } } catch { showToast('JSON 형식 오류'); } }; reader.readAsText(file, 'utf-8'); e.target.value = ''; });
-    document.getElementById('exportCsvBackupSheetBtn').addEventListener('click', () => { const data = buildExportData('DB'); const lines = [data.headers.join(','), ...data.rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))]; const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${data.fileBase}.csv`; a.click(); showToast('CSV 백업 완료'); });
-
-    document.getElementById('openPrayerScheduleModalBtn').addEventListener('click', () => { document.getElementById('prayerYearInput').value = Number(state.selectedDate.slice(0, 4)) || new Date().getFullYear(); renderPrayerScheduleModal(); prayerScheduleModal.classList.remove('hidden'); });
-    document.getElementById('closePrayerScheduleModalBtn').addEventListener('click', () => prayerScheduleModal.classList.add('hidden'));
-    prayerScheduleModal.addEventListener('click', (e) => { if (e.target === prayerScheduleModal) prayerScheduleModal.classList.add('hidden'); });
-    document.getElementById('prayerMemberSelect').addEventListener('change', (e) => { setPrayerMemberId(state.currentChoir, state.selectedDate, state.selectedSession, e.target.value); saveState(); render(); showToast('대표기도 저장'); });
-    document.getElementById('clearPrayerBtn').addEventListener('click', () => { setPrayerMemberId(state.currentChoir, state.selectedDate, state.selectedSession, ''); saveState(); render(); showToast('대표기도 해제'); });
-    document.getElementById('scheduleYearPrayerBtn').addEventListener('click', () => { const y = Number(state.selectedDate.slice(0, 4)); const res = assignYearlyPrayersAlphabetically(state.currentChoir, y); if (res.morningCount) { saveState(); render(); showToast(`${y}년 오전 ${res.morningCount}주 + 2째주 오후 ${res.afternoonCount}회 배치`); } });
-    document.getElementById('regeneratePrayerYearBtn').addEventListener('click', () => { const y = Number(document.getElementById('prayerYearInput').value); const res = assignYearlyPrayersAlphabetically(state.currentChoir, y); if (res.morningCount) { saveState(); renderPrayerScheduleModal(); render(); showToast('재배치 완료'); } });
-    document.getElementById('addPrayerEntryBtn').addEventListener('click', () => { const d = document.getElementById('addPrayerDateInput').value; const s = document.getElementById('addPrayerSlotInput').value; const m = document.getElementById('addPrayerMemberInput').value; if (!d || !m) return showToast('날짜와 담당자를 선택하세요.'); setPrayerMemberId(state.currentChoir, d, s, m); saveState(); renderPrayerScheduleModal(); render(); showToast('배치 추가 완료'); });
-    document.getElementById('prayerYearInput').addEventListener('change', renderPrayerScheduleModal);
-    document.getElementById('prayerScheduleFilterSelect').addEventListener('change', renderPrayerScheduleModal);
-    document.getElementById('exportPrayerCsvBtn').addEventListener('click', () => { const data = buildExportData('PRAYER'); const lines = [data.headers.join(','), ...data.rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))]; const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${data.fileBase}.csv`; a.click(); });
-
-    document.getElementById('addSessionSlotBtn').addEventListener('click', () => { const label = prompt('추가할 회차 이름 (예: 오후찬양, 3부)', '3부')?.trim(); if (!label) return; const extra = state.customSessionsByDate[state.selectedDate] || []; state.customSessionsByDate[state.selectedDate] = Array.from(new Set([...extra, label])); ensureSlotMap(state.selectedDate, label); state.selectedSession = label; saveState(); render(); });
-    document.getElementById('attDateInput').addEventListener('change', (e) => { state.selectedDate = e.target.value; saveState(); render(); });
-    document.getElementById('attPrevSundayBtn').addEventListener('click', () => { state.selectedDate = getPreviousSundayDateStr(state.selectedDate); saveState(); render(); });
-    document.getElementById('attTodayBtn').addEventListener('click', () => { state.selectedDate = formatLocalDate(new Date()); saveState(); render(); });
-    document.getElementById('orchDateInput').addEventListener('change', (e) => { state.selectedDate = e.target.value; saveState(); render(); });
-    document.getElementById('orchPrevSundayBtn').addEventListener('click', () => { state.selectedDate = getPreviousSundayDateStr(state.selectedDate); saveState(); render(); });
-    document.getElementById('orchTodayBtn').addEventListener('click', () => { state.selectedDate = formatLocalDate(new Date()); saveState(); render(); });
-
-    document.getElementById('choirSelect').addEventListener('change', (e) => { state.currentChoir = e.target.value; saveState(); render(); });
-    document.getElementById('topTabMain').addEventListener('click', () => setView('MAIN'));
-    document.getElementById('topTabAttendance').addEventListener('click', () => setView('ATTENDANCE'));
-    document.getElementById('topTabOrchestra').addEventListener('click', () => setView('ORCHESTRA'));
-    document.getElementById('topTabStats').addEventListener('click', () => setView('STATS'));
-    document.getElementById('topTabDb').addEventListener('click', () => setView('DB'));
-    document.getElementById('openChoirAttBtn').addEventListener('click', () => setView('ATTENDANCE'));
-    document.getElementById('openOrchestraAttBtn').addEventListener('click', () => setView('ORCHESTRA'));
-    document.getElementById('attPartFilter').addEventListener('change', (e) => { state.partFilter = e.target.value; render(); });
-    document.getElementById('dbSearchInput').addEventListener('input', (e) => { state.dbSearch = e.target.value; render(); });
-    document.querySelectorAll('.db-filter-btn').forEach((btn) => btn.addEventListener('click', () => {
-      state.dbFilter = btn.dataset.dbFilter;
-      document.querySelectorAll('.db-filter-btn').forEach((b) => b.className = 'db-filter-btn py-2.5 rounded-2xl text-sm font-bold bg-slate-100 text-slate-700');
-      btn.className = 'db-filter-btn py-2.5 rounded-2xl text-sm font-extrabold bg-slate-900 text-white';
-      render();
-    }));
-
-    syncBottomTabs();
-    render();
-  </script>
-</body>
-</html>
+  <!-- 스마트폰 하단 고정 탭바 (6탭: 메인 / 출석부 / 오케스트라 / 기도 / 통계 / DB) -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 safe-bottom
