@@ -28,7 +28,7 @@
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); }
+    .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
     #printSheetArea { display: none; }
     @media print {
       @page { size: A4 landscape; margin: 10mm; }
@@ -46,16 +46,6 @@
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen antialiased pb-24">
-  <div id="kakaoExternalBanner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-3">
-    <div class="max-w-xl mx-auto flex flex-col gap-2 text-sm">
-      <div class="text-amber-950 font-semibold">📱 카카오톡 내부 브라우저입니다. 외부 브라우저로 열어야 저장·다운로드가 안정적입니다.</div>
-      <div class="flex gap-2">
-        <button id="openExternalBrowserBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-amber-600 text-white font-bold">외부 브라우저로 열기</button>
-        <button id="copyPageUrlBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white text-amber-900 border border-amber-300 font-semibold">주소 복사</button>
-      </div>
-    </div>
-  </div>
-
   <!-- 앱형 상단 헤더 -->
   <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
@@ -116,7 +106,7 @@
       </button>
     </section>
 
-    <!-- 출석 화면 (날짜 선택 + 1일 다회차 슬롯 + 대표기도 항목 포함) -->
+    <!-- 출석 화면 -->
     <section id="viewAttendance" class="hidden space-y-3">
       <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -135,7 +125,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 pt-1">
-          <input id="attDateInput" type="date" aria-label="출석 날짜 선택" class="flex-1 min-w-[155px] px-3.5 py-2.5 rounded-2xl text-sm font-bold bg-slate-50 border border-slate-200 text-slate-900" />
+          <input id="attDateInput" type="date" aria-label="출석 날짜 선택" class="flex-1 min-w-[150px] px-3.5 py-2.5 rounded-2xl text-sm font-bold bg-slate-50 border border-slate-200 text-slate-900" />
           <button id="attPrevSundayBtn" type="button" class="px-3 py-2.5 rounded-2xl text-xs font-extrabold bg-amber-50 text-amber-900 border border-amber-200 active:scale-95">
             지난 주일
           </button>
@@ -157,17 +147,17 @@
 
         <!-- 대표기도 항목 카드 -->
         <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div class="text-xs font-extrabold text-emerald-800">🙏 대표기도 담당</div>
               <div id="prayerSlotCaption" class="text-[11px] text-emerald-700 mt-0.5">선택 날짜·회차 기준</div>
             </div>
             <div class="flex items-center gap-1.5">
               <button id="scheduleYearPrayerBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white active:scale-95">
-                연간 가나다순 배치
+                연간 자동배치
               </button>
               <button id="openPrayerScheduleModalBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white text-emerald-900 border border-emerald-300 active:scale-95">
-                연간표 보기
+                배치표 관리
               </button>
             </div>
           </div>
@@ -189,12 +179,12 @@
       <div id="statsContentArea" class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4"></div>
     </section>
 
-    <!-- DB 관리 화면 (추가·수정·삭제 포함) -->
+    <!-- DB 관리 화면 -->
     <section id="viewDb" class="hidden space-y-3.5">
       <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-2">
         <div>
           <div class="text-base font-extrabold text-slate-900">단원 DB 관리</div>
-          <div class="text-xs text-slate-500">단원 추가, 수정, 삭제가 즉시 저장됩니다.</div>
+          <div class="text-xs text-slate-500">일반·사례 구분과 솔리스트 여부를 분리 관리합니다.</div>
         </div>
         <button id="openAddMemberBtn" type="button" class="px-4 py-2.5 rounded-2xl text-sm font-extrabold bg-indigo-600 text-white active:scale-95 shrink-0">
           + 단원 추가
@@ -204,7 +194,7 @@
       <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
         <div class="text-base font-extrabold text-slate-900">파일로 일괄 업로드 (CSV / JSON)</div>
         <p class="text-xs text-slate-500 leading-relaxed">
-          <code>번호,파트,이름,연차,솔리스트여부</code> 형식의 <strong>members.csv</strong>나 앱에서 백업한 CSV/JSON 파일을 그대로 올릴 수 있습니다. 기존 명단·출결은 유지되고 병합됩니다.
+          <code>번호,파트,이름,연차,솔리스트여부</code> 형식의 <strong>members.csv</strong>나 앱 백업 CSV/JSON을 올릴 수 있습니다. 솔리스트여부 Y는 역할만 솔리스트로 표시하며 기존 사례/일반 구분을 덮어쓰지 않습니다.
         </p>
         <div class="grid grid-cols-1 gap-2">
           <label class="block w-full py-3.5 rounded-2xl text-sm font-extrabold bg-indigo-600 text-white text-center cursor-pointer active:scale-[0.99]">
@@ -219,7 +209,7 @@
 
       <div id="bulkCsvPanel" class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
         <div class="text-base font-extrabold text-slate-900">CSV / 엑셀 직접 붙여넣기</div>
-        <textarea id="bulkCsvInput" rows="5" placeholder="번호,파트,이름,연차,솔리스트여부&#10;1,소프라노,고점숙,18,N&#10;또는 찬양대,파트,이름,구분,분류,연락처,사례비,은행,계좌,비고" class="w-full p-3 text-sm border border-slate-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <textarea id="bulkCsvInput" rows="4" placeholder="번호,파트,이름,연차,솔리스트여부&#10;1,소프라노,고점숙,18,N" class="w-full p-3 text-sm border border-slate-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
         <div class="grid grid-cols-1 gap-2">
           <button id="applyBulkCsvBtn" type="button" class="w-full py-3 rounded-2xl text-sm font-extrabold bg-slate-900 text-white active:scale-[0.99]">
             텍스트 명단 병합 입력
@@ -236,36 +226,55 @@
           <button data-db-filter="GENERAL" type="button" class="db-filter-btn py-2.5 rounded-2xl text-sm font-bold bg-slate-100 text-slate-700">일반단원</button>
           <button data-db-filter="HONORARIUM" type="button" class="db-filter-btn py-2.5 rounded-2xl text-sm font-bold bg-slate-100 text-slate-700">사례단원</button>
         </div>
-        <input id="dbSearchInput" type="search" placeholder="이름, 파트, 비고 검색..." class="w-full px-4 py-3 rounded-2xl text-sm border border-slate-200 bg-slate-50" />
+        <input id="dbSearchInput" type="search" placeholder="이름, 파트, 솔리스트, 비고 검색..." class="w-full px-4 py-3 rounded-2xl text-sm border border-slate-200 bg-slate-50" />
         <div id="dbTableContainer" class="space-y-2"></div>
       </div>
     </section>
   </main>
 
-  <!-- 연간 대표기도 배치표 모달 -->
+  <!-- 연간 대표기도 배치표 모달 (수정·삭제·추가 지원) -->
   <div id="prayerScheduleModalBackdrop" class="hidden fixed inset-0 z-50 bg-slate-950/50 flex items-end justify-center">
-    <div class="w-full max-w-xl bg-white rounded-t-3xl p-5 space-y-3 safe-bottom shadow-2xl max-h-[88vh] flex flex-col">
+    <div class="w-full max-w-xl bg-white rounded-t-3xl p-4 sm:p-5 space-y-3 safe-bottom shadow-2xl max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between gap-2">
         <div>
           <h3 id="prayerScheduleTitle" class="text-lg font-extrabold text-slate-900">연간 대표기도 배치표</h3>
-          <p class="text-xs text-slate-500">파트 무관 · 단원 이름 가나다순 순환 배치</p>
+          <p class="text-xs text-slate-500">연간 오전 가나다순 · 매월 2째주 일요일 오후 추가</p>
         </div>
         <button id="closePrayerScheduleModalBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">닫기</button>
       </div>
+
       <div class="flex flex-wrap items-center gap-2">
-        <input id="prayerYearInput" type="number" min="2020" max="2099" class="w-28 px-3 py-2 rounded-xl text-sm font-extrabold border border-slate-300" />
-        <select id="prayerScheduleSlotSelect" class="px-3 py-2 rounded-xl text-sm font-bold border border-slate-300 bg-white">
-          <option value="오전">오전</option>
-          <option value="오후">오후</option>
+        <input id="prayerYearInput" type="number" min="2020" max="2099" class="w-24 px-3 py-2 rounded-xl text-sm font-extrabold border border-slate-300" />
+        <select id="prayerScheduleFilterSelect" class="px-3 py-2 rounded-xl text-sm font-bold border border-slate-300 bg-white">
+          <option value="ALL">전체 회차</option>
+          <option value="오전">오전만</option>
+          <option value="오후">오후만</option>
         </select>
-        <button id="regeneratePrayerYearBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white active:scale-95">
-          가나다순 재배치
+        <button id="regeneratePrayerYearBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white active:scale-95">
+          자동배치 실행
         </button>
-        <button id="exportPrayerCsvBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 active:scale-95">
+        <button id="exportPrayerCsvBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 active:scale-95">
           CSV 저장
         </button>
       </div>
-      <div id="prayerScheduleList" class="overflow-y-auto space-y-1.5 pr-1"></div>
+
+      <!-- 배치표에 직접 일정 추가 -->
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+        <div class="text-xs font-extrabold text-slate-800">+ 배치 일정 추가</div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <input id="addPrayerDateInput" type="date" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white" />
+          <select id="addPrayerSlotInput" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white">
+            <option value="오전">오전</option>
+            <option value="오후">오후</option>
+          </select>
+          <select id="addPrayerMemberInput" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white"></select>
+        </div>
+        <button id="addPrayerEntryBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white active:scale-95">
+          배치표에 추가
+        </button>
+      </div>
+
+      <div id="prayerScheduleList" class="overflow-y-auto space-y-2 pr-0.5"></div>
     </div>
   </div>
 
@@ -302,7 +311,7 @@
           <input id="memberNameInput" type="text" required placeholder="예: 홍길동" class="w-full px-3 py-2.5 rounded-2xl text-sm border border-slate-300" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">구분</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">구분(정산/탭)</label>
           <select id="memberCategoryInput" class="w-full px-3 py-2.5 rounded-2xl text-sm border border-slate-300 bg-white">
             <option value="GENERAL">일반단원</option>
             <option value="HONORARIUM">사례단원</option>
@@ -311,6 +320,12 @@
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">분류(직책)</label>
           <input id="memberRoleInput" type="text" placeholder="단원, 솔리스트, 지휘자" class="w-full px-3 py-2.5 rounded-2xl text-sm border border-slate-300" />
+        </div>
+        <div class="flex items-end pb-2">
+          <label class="flex items-center gap-2 text-sm font-bold text-slate-800 cursor-pointer">
+            <input id="memberSoloistInput" type="checkbox" class="w-4 h-4 rounded accent-indigo-600" />
+            솔리스트 (사례와 별도)
+          </label>
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">연락처</label>
@@ -324,7 +339,7 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">은행명</label>
           <input id="memberBankInput" type="text" placeholder="국민, 신한 등" class="w-full px-3 py-2.5 rounded-2xl text-sm border border-slate-300" />
         </div>
-        <div class="col-span-2">
+        <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">계좌번호</label>
           <input id="memberAccountInput" type="text" placeholder="계좌번호 입력" class="w-full px-3 py-2.5 rounded-2xl text-sm border border-slate-300" />
         </div>
@@ -416,6 +431,12 @@
       return dates;
     }
 
+    // 매월 2번째 주일 여부 판별 (1~7일: 1째주, 8~14일: 2째주)
+    function isSecondSunday(dateKey) {
+      const day = Number(String(dateKey || '').split('-')[2] || 0);
+      return day >= 8 && day <= 14;
+    }
+
     function getPreviousSundayDateStr(baseDateStr) {
       const parts = String(baseDateStr || '').split('-').map(Number);
       const base = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date();
@@ -423,6 +444,10 @@
       const diff = day === 0 ? 7 : day;
       base.setDate(base.getDate() - diff);
       return formatLocalDate(base);
+    }
+
+    function isSoloistMember(m) {
+      return /솔리스트|솔리/.test(`${m?.role || ''} ${m?.note || ''}`);
     }
 
     function normalizeAttendanceMap(rawAttendance) {
@@ -515,28 +540,45 @@
         state.prayerAssignments[choir][year][dateKey][slotName] = memberId;
       } else {
         delete state.prayerAssignments[choir][year][dateKey][slotName];
+        if (!Object.keys(state.prayerAssignments[choir][year][dateKey]).length) {
+          delete state.prayerAssignments[choir][year][dateKey];
+        }
       }
     }
 
-    function assignYearlyPrayersAlphabetically(choir, year, slotName) {
+    // 연간 오전 가나다순 배치 + 매월 2째주 일요일 오후 추가 배치
+    function assignYearlyPrayersAlphabetically(choir, year) {
       const sorted = getSortedChoirMembers(choir);
       if (!sorted.length) {
         showToast(`${choir}에 등록된 단원이 없습니다.`);
-        return 0;
+        return { morningCount: 0, afternoonCount: 0 };
       }
       const sundays = getSundaysOfYear(year);
-      if (!sundays.length) return 0;
+      if (!sundays.length) return { morningCount: 0, afternoonCount: 0 };
 
       const yStr = String(year);
       state.prayerAssignments[choir] = state.prayerAssignments[choir] || {};
-      state.prayerAssignments[choir][yStr] = state.prayerAssignments[choir][yStr] || {};
+      state.prayerAssignments[choir][yStr] = {};
 
-      sundays.forEach((dateKey, idx) => {
-        const member = sorted[idx % sorted.length];
-        state.prayerAssignments[choir][yStr][dateKey] = state.prayerAssignments[choir][yStr][dateKey] || {};
-        state.prayerAssignments[choir][yStr][dateKey][slotName] = member.id;
+      let seq = 0;
+      let morningCount = 0;
+      let afternoonCount = 0;
+
+      sundays.forEach((dateKey) => {
+        const morningMember = sorted[seq % sorted.length];
+        seq += 1;
+        state.prayerAssignments[choir][yStr][dateKey] = { 오전: morningMember.id };
+        morningCount += 1;
+
+        if (isSecondSunday(dateKey)) {
+          const afternoonMember = sorted[seq % sorted.length];
+          seq += 1;
+          state.prayerAssignments[choir][yStr][dateKey].오후 = afternoonMember.id;
+          afternoonCount += 1;
+        }
       });
-      return sundays.length;
+
+      return { morningCount, afternoonCount };
     }
 
     function getSlotsForDate(dateKey) {
@@ -596,6 +638,10 @@
         const nextId = prev ? prev.id : (raw.id || `m-${Date.now()}-${idx + 1}`);
         if (raw.id && raw.id !== nextId) idMap.set(raw.id, nextId);
 
+        const nextCategory = raw.category || prev?.category || 'GENERAL';
+        const nextRole = raw.role ?? prev?.role ?? (raw.soli ? '솔리스트' : '단원');
+        const nextNote = raw.note ?? prev?.note ?? '';
+
         const merged = {
           ...(prev || {}),
           ...raw,
@@ -604,12 +650,12 @@
           part,
           name,
           phone: raw.phone ?? prev?.phone ?? '',
-          category: raw.category || prev?.category || (raw.soli ? 'HONORARIUM' : 'GENERAL'),
-          role: raw.role ?? prev?.role ?? (raw.soli ? '솔리스트' : '단원'),
+          category: nextCategory,
+          role: nextRole,
           fee: Number(raw.fee ?? prev?.fee ?? 0),
           bank: raw.bank ?? prev?.bank ?? '',
           account: raw.account ?? prev?.account ?? '',
-          note: raw.note ?? prev?.note ?? ''
+          note: nextNote
         };
 
         if (prev) {
@@ -677,9 +723,10 @@
             choir: state.currentChoir,
             part: isStaff ? '기타' : rawPart,
             name,
-            category: isStaff || isSoli ? 'HONORARIUM' : 'GENERAL',
+            category: isStaff ? 'HONORARIUM' : 'GENERAL',
             role: isStaff ? rawPart : (isSoli ? '솔리스트' : '단원'),
-            note: `${no ? 'NO.' + no : '스태프'}${years ? ' · ' + years + '년차' : ''}${isSoli ? ' · 솔리' : ''}`
+            soli: isSoli,
+            note: `${no ? 'NO.' + no : '스태프'}${years ? ' · ' + years + '년차' : ''}`
           };
         }
 
@@ -744,8 +791,8 @@
       const sample = [
         '번호,파트,이름,연차,솔리스트여부',
         ',지휘자,홍길동,10,N',
-        '1,소프라노,김영희,5,N',
-        '2,알토,이철수,3,Y'
+        '1,소프라노,김영희,5,Y',
+        '2,알토,이철수,3,N'
       ].join('\n');
       const blob = new Blob(['\uFEFF' + sample], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -766,6 +813,7 @@
       document.getElementById('memberNameInput').value = member?.name || '';
       document.getElementById('memberCategoryInput').value = member?.category || (state.dbFilter === 'HONORARIUM' ? 'HONORARIUM' : 'GENERAL');
       document.getElementById('memberRoleInput').value = member?.role || '단원';
+      document.getElementById('memberSoloistInput').checked = isSoloistMember(member);
       document.getElementById('memberPhoneInput').value = member?.phone || '';
       document.getElementById('memberFeeInput').value = Number(member?.fee || 0);
       document.getElementById('memberBankInput').value = member?.bank || '';
@@ -776,32 +824,81 @@
 
     function renderPrayerScheduleModal() {
       const year = Number(document.getElementById('prayerYearInput').value) || Number(String(state.selectedDate || '').slice(0, 4)) || new Date().getFullYear();
-      const slotName = document.getElementById('prayerScheduleSlotSelect').value || '오전';
-      const sundays = getSundaysOfYear(year);
-      const choirMap = state.prayerAssignments?.[state.currentChoir]?.[String(year)] || {};
-      const memberMap = new Map(state.members.filter((m) => m.choir === state.currentChoir).map((m) => [m.id, m]));
+      const filterSlot = document.getElementById('prayerScheduleFilterSelect').value || 'ALL';
+      const sortedMembers = getSortedChoirMembers(state.currentChoir);
+      const memberMap = new Map(sortedMembers.map((m) => [m.id, m]));
+      const choirYearMap = state.prayerAssignments?.[state.currentChoir]?.[String(year)] || {};
+
+      // 추가된 날짜 모음
+      const dateSet = new Set([...getSundaysOfYear(year), ...Object.keys(choirYearMap)]);
+      const dates = Array.from(dateSet).filter((d) => d.startsWith(`${year}-`)).sort();
+
+      const entries = [];
+      dates.forEach((dateKey) => {
+        const daySlots = choirYearMap[dateKey] || {};
+        const slotKeys = Object.keys(daySlots);
+        const visibleSlots = slotKeys.length ? slotKeys : (filterSlot === '오후' ? [] : ['오전']);
+        visibleSlots.forEach((slotName) => {
+          if (filterSlot !== 'ALL' && slotName !== filterSlot) return;
+          entries.push({ dateKey, slotName, memberId: daySlots[slotName] || '' });
+        });
+      });
+
+      const addMemberSelect = document.getElementById('addPrayerMemberInput');
+      addMemberSelect.innerHTML = `<option value="">담당자 선택</option>` + sortedMembers
+        .map((m) => `<option value="${m.id}">${m.name} (${m.part})</option>`)
+        .join('');
 
       document.getElementById('prayerScheduleTitle').textContent = `${state.currentChoir} ${year}년 대표기도 배치표`;
-      document.getElementById('prayerScheduleList').innerHTML = sundays.map((dateKey, idx) => {
-        const assignedId = choirMap[dateKey]?.[slotName] || '';
-        const member = memberMap.get(assignedId);
-        const label = member ? `${member.name} (${member.part})` : '미배치';
-        return `
-          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm">
-            <div class="font-bold text-slate-800">${idx + 1}주 · ${dateKey} <span class="text-xs text-slate-500">(${slotName})</span></div>
-            <div class="font-extrabold ${member ? 'text-emerald-700' : 'text-slate-400'}">${label}</div>
-          </div>`;
-      }).join('');
+      document.getElementById('prayerScheduleList').innerHTML = entries.length
+        ? entries.map((entry) => {
+            const is2ndSun = isSecondSunday(entry.dateKey);
+            const optionsHtml = `<option value="">미배치</option>` + sortedMembers
+              .map((m) => `<option value="${m.id}" ${m.id === entry.memberId ? 'selected' : ''}>${m.name} (${m.part})</option>`)
+              .join('');
+            return `
+              <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-sm font-extrabold text-slate-900">${entry.dateKey}</span>
+                    <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${entry.slotName === '오후' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'}">${entry.slotName}</span>
+                    ${is2ndSun ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">2째주</span>' : ''}
+                  </div>
+                  <button type="button" data-p-date="${entry.dateKey}" data-p-slot="${entry.slotName}" class="prayer-del-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700">삭제</button>
+                </div>
+                <select data-p-date="${entry.dateKey}" data-p-slot="${entry.slotName}" class="prayer-edit-select w-full px-3 py-2 rounded-xl text-sm font-bold bg-white border border-slate-300 text-slate-900">
+                  ${optionsHtml}
+                </select>
+              </div>`;
+          }).join('')
+        : `<div class="py-8 text-center text-sm text-slate-500">배치된 일정이 없습니다. <strong>자동배치 실행</strong>을 누르거나 위에서 직접 추가하세요.</div>`;
+
+      document.querySelectorAll('.prayer-edit-select').forEach((sel) => {
+        sel.addEventListener('change', () => {
+          setPrayerMemberId(state.currentChoir, sel.dataset.pDate, sel.dataset.pSlot, sel.value);
+          saveState();
+          render();
+          showToast('배치를 수정했습니다.');
+        });
+      });
+
+      document.querySelectorAll('.prayer-del-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setPrayerMemberId(state.currentChoir, btn.dataset.pDate, btn.dataset.pSlot, '');
+          saveState();
+          renderPrayerScheduleModal();
+          render();
+          showToast('배치 일정을 삭제했습니다.');
+        });
+      });
     }
 
     function openPrayerScheduleModal() {
       const dateKey = state.selectedDate || formatLocalDate(new Date());
       const year = Number(dateKey.slice(0, 4)) || new Date().getFullYear();
-      const slots = getSlotsForDate(dateKey);
-      const slotSelect = document.getElementById('prayerScheduleSlotSelect');
-      slotSelect.innerHTML = slots.map((s) => `<option value="${s}">${s}</option>`).join('');
-      slotSelect.value = slots.includes(state.selectedSession) ? state.selectedSession : slots[0];
       document.getElementById('prayerYearInput').value = year;
+      document.getElementById('addPrayerDateInput').value = dateKey;
+      document.getElementById('addPrayerSlotInput').value = isSecondSunday(dateKey) ? '오후' : '오전';
       renderPrayerScheduleModal();
       prayerScheduleModal.classList.remove('hidden');
     }
@@ -855,7 +952,6 @@
         if (!slots.includes(state.selectedSession)) state.selectedSession = slots[0] || '오전';
         const activeSlot = state.selectedSession;
 
-        // 일반단원 탭에서는 사례단원도 함께 표시하고, 사례단원 탭에서는 사례단원만 표시
         const isGeneralTab = state.activeMemberType === 'GENERAL';
         const list = choirMembers
           .filter((m) => isGeneralTab || m.category === 'HONORARIUM')
@@ -901,15 +997,17 @@
               const dayChecks = slots.filter((s) => Boolean(state.attendance[dateKey]?.[s]?.[m.id]));
               const isPrayer = currentPrayerId === m.id;
               const isHonorarium = m.category === 'HONORARIUM';
+              const soloBadge = isSoloistMember(m) ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">솔리스트</span>' : '';
               return `
                 <button type="button" data-att-id="${m.id}" class="att-row-btn w-full flex items-center justify-between px-4 py-3.5 rounded-2xl border ${checked ? 'bg-indigo-50 border-indigo-200' : 'bg-white border-slate-200'}">
                   <div class="text-left">
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="text-base font-extrabold text-slate-900">${m.name}</span>
                       <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isHonorarium ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'}">${isHonorarium ? '사례' : '일반'}</span>
+                      ${soloBadge}
                       ${isPrayer ? '<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">대표기도</span>' : ''}
                     </div>
-                    <div class="text-xs text-slate-500">${m.part} · ${m.role}${dayChecks.length ? ' · 당일 ' + dayChecks.join('·') : ''}</div>
+                    <div class="text-xs text-slate-500">${m.part} · ${m.role}${m.note ? ' · ' + m.note : ''}${dayChecks.length ? ' · 당일 ' + dayChecks.join('·') : ''}</div>
                   </div>
                   <span class="px-3.5 py-1.5 rounded-xl text-sm font-extrabold ${checked ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'}">${checked ? `${activeSlot} O` : '미체크'}</span>
                 </button>`;
@@ -930,20 +1028,27 @@
         const q = state.dbSearch.trim().toLowerCase();
         const rows = sortedChoirMembers
           .filter((m) => state.dbFilter === 'ALL' || m.category === state.dbFilter)
-          .filter((m) => !q || [m.name, m.part, m.role, m.note, m.phone, m.bank].some((v) => String(v || '').toLowerCase().includes(q)));
+          .filter((m) => !q || [m.name, m.part, m.role, m.note, m.phone, m.bank, isSoloistMember(m) ? '솔리스트' : ''].some((v) => String(v || '').toLowerCase().includes(q)));
         document.getElementById('dbTableContainer').innerHTML = rows.length
-          ? rows.map((m) => `
-              <div class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200">
-                <div class="min-w-0">
-                  <div class="text-base font-extrabold text-slate-900 truncate">${m.name}</div>
-                  <div class="text-xs text-slate-500 truncate">${m.part} · ${m.role}${m.note ? ' · ' + m.note : ''}</div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <span class="text-xs font-bold px-2 py-1 rounded-lg ${m.category === 'HONORARIUM' ? 'bg-amber-100 text-amber-900' : 'bg-indigo-100 text-indigo-800'}">${m.category === 'HONORARIUM' ? '사례' : '일반'}</span>
-                  <button type="button" data-edit-id="${m.id}" class="edit-member-btn text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800">수정</button>
-                  <button type="button" data-del-id="${m.id}" class="del-member-btn text-xs font-bold px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700">삭제</button>
-                </div>
-              </div>`).join('')
+          ? rows.map((m) => {
+              const isHonorarium = m.category === 'HONORARIUM';
+              const soloBadge = isSoloistMember(m) ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">솔리스트</span>' : '';
+              return `
+                <div class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-base font-extrabold text-slate-900 truncate">${m.name}</span>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isHonorarium ? 'bg-amber-100 text-amber-900' : 'bg-indigo-100 text-indigo-800'}">${isHonorarium ? '사례' : '일반'}</span>
+                      ${soloBadge}
+                    </div>
+                    <div class="text-xs text-slate-500 truncate">${m.part} · ${m.role}${m.note ? ' · ' + m.note : ''}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-edit-id="${m.id}" class="edit-member-btn text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800">수정</button>
+                    <button type="button" data-del-id="${m.id}" class="del-member-btn text-xs font-bold px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700">삭제</button>
+                  </div>
+                </div>`;
+            }).join('')
           : `<div class="py-8 text-center text-sm text-slate-500">표시할 단원이 없습니다. 위에서 <strong>+ 단원 추가</strong> 또는 CSV 업로드를 해주세요.</div>`;
 
         document.querySelectorAll('.edit-member-btn').forEach((btn) => {
@@ -1003,7 +1108,7 @@
         document.getElementById('statsContentArea').innerHTML = `
           <div class="flex items-center justify-between gap-2 mb-3">
             <h3 class="text-lg font-extrabold">${state.currentChoir} 파트별 인원 (${choirMembers.length}명)</h3>
-            <button id="statsOpenPrayerBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white">연간 대표기도 (${prayerCount})</button>
+            <button id="statsOpenPrayerBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white">배치표 (${prayerCount})</button>
           </div>
           <div class="space-y-2">${parts.map((p) => `<div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-50 border"><span class="text-sm font-bold">${p}</span><span class="text-base font-extrabold">${choirMembers.filter((m) => m.part === p).length}명</span></div>`).join('')}</div>
           ${slotSummaryHtml}`;
@@ -1051,53 +1156,70 @@
     document.getElementById('scheduleYearPrayerBtn').addEventListener('click', () => {
       const dateKey = state.selectedDate || formatLocalDate(new Date());
       const year = Number(dateKey.slice(0, 4)) || new Date().getFullYear();
-      const slots = getSlotsForDate(dateKey);
-      const activeSlot = slots.includes(state.selectedSession) ? state.selectedSession : slots[0];
-      if (!confirm(`${state.currentChoir} ${year}년 주일(${activeSlot}) 대표기도를 단원 이름 가나다순(파트 무관)으로 배치할까요?`)) return;
-      const count = assignYearlyPrayersAlphabetically(state.currentChoir, year, activeSlot);
-      if (count > 0) {
+      if (!confirm(`${state.currentChoir} ${year}년 주일 대표기도를 오전 가나다순(2째주 오후 추가)으로 자동배치할까요?`)) return;
+      const res = assignYearlyPrayersAlphabetically(state.currentChoir, year);
+      if (res.morningCount > 0) {
         saveState();
         render();
-        showToast(`${year}년 ${activeSlot} 대표기도 ${count}주 배치 완료`);
+        showToast(`${year}년 오전 ${res.morningCount}주 + 2째주 오후 ${res.afternoonCount}회 배치 완료`);
       }
     });
 
     document.getElementById('regeneratePrayerYearBtn').addEventListener('click', () => {
       const year = Number(document.getElementById('prayerYearInput').value) || new Date().getFullYear();
-      const slotName = document.getElementById('prayerScheduleSlotSelect').value || '오전';
-      if (!confirm(`${state.currentChoir} ${year}년 ${slotName} 대표기도를 가나다순으로 다시 배치할까요?`)) return;
-      const count = assignYearlyPrayersAlphabetically(state.currentChoir, year, slotName);
-      if (count > 0) {
+      if (!confirm(`${state.currentChoir} ${year}년 대표기도를 오전 가나다순(2째주 오후 추가)으로 다시 배치할까요?`)) return;
+      const res = assignYearlyPrayersAlphabetically(state.currentChoir, year);
+      if (res.morningCount > 0) {
         saveState();
         renderPrayerScheduleModal();
         render();
-        showToast(`${year}년 ${slotName} 대표기도 ${count}주 재배치 완료`);
+        showToast(`${year}년 오전 ${res.morningCount}주 + 2째주 오후 ${res.afternoonCount}회 재배치 완료`);
       }
     });
 
+    document.getElementById('addPrayerEntryBtn').addEventListener('click', () => {
+      const dateKey = document.getElementById('addPrayerDateInput').value;
+      const slotName = document.getElementById('addPrayerSlotInput').value || '오전';
+      const memberId = document.getElementById('addPrayerMemberInput').value;
+      if (!dateKey) return showToast('날짜를 선택하세요.');
+      if (!memberId) return showToast('담당 단원을 선택하세요.');
+      setPrayerMemberId(state.currentChoir, dateKey, slotName, memberId);
+      const year = Number(dateKey.slice(0, 4));
+      if (year) document.getElementById('prayerYearInput').value = year;
+      saveState();
+      renderPrayerScheduleModal();
+      render();
+      showToast(`${dateKey} ${slotName} 배치를 추가했습니다.`);
+    });
+
     document.getElementById('prayerYearInput').addEventListener('change', renderPrayerScheduleModal);
-    document.getElementById('prayerScheduleSlotSelect').addEventListener('change', renderPrayerScheduleModal);
+    document.getElementById('prayerScheduleFilterSelect').addEventListener('change', renderPrayerScheduleModal);
 
     document.getElementById('exportPrayerCsvBtn').addEventListener('click', () => {
       const year = Number(document.getElementById('prayerYearInput').value) || new Date().getFullYear();
-      const slotName = document.getElementById('prayerScheduleSlotSelect').value || '오전';
-      const sundays = getSundaysOfYear(year);
-      const choirMap = state.prayerAssignments?.[state.currentChoir]?.[String(year)] || {};
+      const filterSlot = document.getElementById('prayerScheduleFilterSelect').value || 'ALL';
+      const choirYearMap = state.prayerAssignments?.[state.currentChoir]?.[String(year)] || {};
       const memberMap = new Map(state.members.filter((m) => m.choir === state.currentChoir).map((m) => [m.id, m]));
-      const lines = [
-        ['찬양대', '연도', '날짜', '회차', '파트', '이름'].join(','),
-        ...sundays.map((dateKey) => {
-          const m = memberMap.get(choirMap[dateKey]?.[slotName] || '');
-          return [state.currentChoir, year, dateKey, slotName, m?.part || '', m?.name || '미배치']
+      const dates = Array.from(new Set([...getSundaysOfYear(year), ...Object.keys(choirYearMap)])).filter((d) => d.startsWith(`${year}-`)).sort();
+      const lines = [['찬양대', '연도', '날짜', '회차', '파트', '이름'].join(',')];
+
+      dates.forEach((dateKey) => {
+        const daySlots = choirYearMap[dateKey] || {};
+        const slotKeys = Object.keys(daySlots).length ? Object.keys(daySlots) : ['오전'];
+        slotKeys.forEach((slotName) => {
+          if (filterSlot !== 'ALL' && slotName !== filterSlot) return;
+          const m = memberMap.get(daySlots[slotName] || '');
+          lines.push([state.currentChoir, year, dateKey, slotName, m?.part || '', m?.name || '미배치']
             .map((v) => `"${String(v).replace(/"/g, '""')}"`)
-            .join(',');
-        })
-      ];
+            .join(','));
+        });
+      });
+
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `prayer-${state.currentChoir}-${year}-${slotName}.csv`;
+      a.download = `prayer-${state.currentChoir}-${year}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('대표기도 배치표 CSV를 내려받았습니다.');
@@ -1126,12 +1248,20 @@
       const name = document.getElementById('memberNameInput').value.trim();
       if (!name) return;
 
+      const isSoloChecked = document.getElementById('memberSoloistInput').checked;
+      let role = document.getElementById('memberRoleInput').value.trim() || '단원';
+      if (isSoloChecked && !/솔리스트|솔리/.test(role)) {
+        role = role === '단원' ? '솔리스트' : `${role} · 솔리스트`;
+      } else if (!isSoloChecked) {
+        role = role.replace(/\s*·?\s*솔리스트/g, '').trim() || '단원';
+      }
+
       const payload = {
         choir: document.getElementById('memberChoirInput').value,
         part: normalizePart(document.getElementById('memberPartInput').value),
         name,
         category: document.getElementById('memberCategoryInput').value,
-        role: document.getElementById('memberRoleInput').value.trim() || '단원',
+        role,
         phone: document.getElementById('memberPhoneInput').value.trim(),
         fee: Number(document.getElementById('memberFeeInput').value || 0),
         bank: document.getElementById('memberBankInput').value.trim(),
