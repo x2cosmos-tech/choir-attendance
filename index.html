@@ -86,7 +86,7 @@
     <section id="viewMain" class="space-y-3.5">
       <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
         <h1 id="mainWelcomeTitle" class="text-2xl font-extrabold text-slate-900 tracking-tight">호산나 성가대</h1>
-        <p class="text-sm text-slate-600 leading-relaxed">상단 <strong>백업·업로드</strong>에서 <code>members.csv</code> 또는 <code>.json</code> 파일을 올려 명단을 등록하고, 언제든 백업할 수 있습니다.</p>
+        <p class="text-sm text-slate-600 leading-relaxed">상단 <strong>백업·업로드</strong>에서 <code>members.csv</code> 또는 <code>.json</code> 파일을 올려 명단을 등록하고, 출석부에서 <strong>오전·오후·추가 회차</strong>를 각각 체크할 수 있습니다.</p>
         <div class="grid grid-cols-2 gap-2.5 pt-1">
           <div class="rounded-2xl bg-indigo-50 px-4 py-3">
             <div class="text-xs font-semibold text-indigo-700">일반단원</div>
@@ -116,7 +116,7 @@
       </button>
     </section>
 
-    <!-- 출석 화면 (날짜 선택 + 빠른 이동 포함) -->
+    <!-- 출석 화면 (날짜 선택 + 1일 다회차 슬롯 + 빠른 이동 포함) -->
     <section id="viewAttendance" class="hidden space-y-3">
       <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -142,6 +142,17 @@
           <button id="attTodayBtn" type="button" class="px-3 py-2.5 rounded-2xl text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 active:scale-95">
             오늘
           </button>
+        </div>
+
+        <!-- 1일 2회 이상 회차 선택 바 -->
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-700">당일 출석 회차</span>
+            <button id="addSessionSlotBtn" type="button" class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-900 text-white active:scale-95">
+              + 회차 추가
+            </button>
+          </div>
+          <div id="sessionSlotsBar" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <div id="attendanceContentArea" class="space-y-2"></div>
@@ -328,6 +339,7 @@
 
   <script>
     const STORAGE_KEY = 'choir_attendance_state_v2';
+    const DEFAULT_SLOTS = ['오전', '오후'];
 
     function formatLocalDate(dateObj) {
       const y = dateObj.getFullYear();
@@ -339,10 +351,32 @@
     function getPreviousSundayDateStr(baseDateStr) {
       const parts = String(baseDateStr || '').split('-').map(Number);
       const base = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date();
-      const day = base.getDay(); // 0 = 일요일
+      const day = base.getDay();
       const diff = day === 0 ? 7 : day;
       base.setDate(base.getDate() - diff);
       return formatLocalDate(base);
+    }
+
+    // 구버전 attendance[date][id] -> 신버전 attendance[date][slot][id] 마이그레이션
+    function normalizeAttendanceMap(rawAttendance) {
+      if (!rawAttendance || typeof rawAttendance !== 'object') return {};
+      const out = {};
+      for (const [dateKey, entry] of Object.entries(rawAttendance)) {
+        if (!entry || typeof entry !== 'object') continue;
+        const values = Object.values(entry);
+        const isLegacyFlat = values.some((v) => typeof v === 'boolean');
+        if (isLegacyFlat) {
+          out[dateKey] = { 오전: { ...entry } };
+        } else {
+          out[dateKey] = {};
+          for (const [slotName, slotMap] of Object.entries(entry)) {
+            if (slotMap && typeof slotMap === 'object') {
+              out[dateKey][slotName] = { ...slotMap };
+            }
+          }
+        }
+      }
+      return out;
     }
 
     function createInitialState() {
@@ -351,6 +385,8 @@
         currentView: 'MAIN',
         activeMemberType: 'GENERAL',
         selectedDate: formatLocalDate(new Date()),
+        selectedSession: '오전',
+        customSessionsByDate: {},
         partFilter: 'ALL',
         dbFilter: 'ALL',
         dbSearch: '',
@@ -364,10 +400,14 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createInitialState();
         const parsed = JSON.parse(raw);
+        const init = createInitialState();
         return {
-          ...createInitialState(),
+          ...init,
           ...parsed,
           selectedDate: parsed.selectedDate || formatLocalDate(new Date()),
+          selectedSession: parsed.selectedSession || '오전',
+          customSessionsByDate: parsed.customSessionsByDate && typeof parsed.customSessionsByDate === 'object' ? parsed.customSessionsByDate : {},
+          attendance: normalizeAttendanceMap(parsed.attendance),
           members: Array.isArray(parsed.members) ? parsed.members : []
         };
       } catch {
@@ -383,6 +423,18 @@
       el.classList.remove('hidden');
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function getSlotsForDate(dateKey) {
+      const extra = Array.isArray(state.customSessionsByDate[dateKey]) ? state.customSessionsByDate[dateKey] : [];
+      const savedSlots = state.attendance[dateKey] ? Object.keys(state.attendance[dateKey]) : [];
+      return Array.from(new Set([...DEFAULT_SLOTS, ...savedSlots, ...extra]));
+    }
+
+    function ensureSlotMap(dateKey, slotName) {
+      state.attendance[dateKey] = state.attendance[dateKey] || {};
+      state.attendance[dateKey][slotName] = state.attendance[dateKey][slotName] || {};
+      return state.attendance[dateKey][slotName];
     }
 
     function normalizePart(part) {
@@ -402,8 +454,12 @@
       for (const [dateKey, dayMap] of Object.entries(attendanceObj)) {
         if (!dayMap || typeof dayMap !== 'object') continue;
         next[dateKey] = {};
-        for (const [oldId, val] of Object.entries(dayMap)) {
-          next[dateKey][idMap.get(oldId) || oldId] = val;
+        for (const [slotName, slotMap] of Object.entries(dayMap)) {
+          if (!slotMap || typeof slotMap !== 'object') continue;
+          next[dateKey][slotName] = {};
+          for (const [oldId, val] of Object.entries(slotMap)) {
+            next[dateKey][slotName][idMap.get(oldId) || oldId] = val;
+          }
         }
       }
       return next;
@@ -647,26 +703,50 @@
       if (state.currentView === 'ATTENDANCE') {
         const dateKey = state.selectedDate || formatLocalDate(new Date());
         document.getElementById('attDateInput').value = dateKey;
+
+        const slots = getSlotsForDate(dateKey);
+        if (!slots.includes(state.selectedSession)) state.selectedSession = slots[0] || '오전';
+        const activeSlot = state.selectedSession;
+
         const list = choirMembers
           .filter((m) => m.category === state.activeMemberType)
           .filter((m) => state.partFilter === 'ALL' || m.part === state.partFilter);
 
-        state.attendance[dateKey] = state.attendance[dateKey] || {};
-        const checkedCount = list.filter((m) => Boolean(state.attendance[dateKey][m.id])).length;
+        const slotMap = ensureSlotMap(dateKey, activeSlot);
+        const checkedCount = list.filter((m) => Boolean(slotMap[m.id])).length;
+
+        document.getElementById('sessionSlotsBar').innerHTML = slots.map((slot) => {
+          const sMap = state.attendance[dateKey]?.[slot] || {};
+          const sCount = list.filter((m) => Boolean(sMap[m.id])).length;
+          const isActive = slot === activeSlot;
+          return `
+            <button type="button" data-slot="${slot}" class="slot-btn px-3.5 py-2 rounded-2xl text-xs font-extrabold border ${isActive ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200'}">
+              ${slot} (${sCount})
+            </button>`;
+        }).join('');
+
+        document.querySelectorAll('.slot-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedSession = btn.dataset.slot;
+            saveState();
+            render();
+          });
+        });
 
         document.getElementById('attendanceHeading').textContent = `${state.activeMemberType === 'GENERAL' ? '일반단원' : '사례단원'} (${list.length}명)`;
-        document.getElementById('attendanceSummaryLabel').textContent = `${dateKey} · 출석 ${checkedCount} / ${list.length}명`;
+        document.getElementById('attendanceSummaryLabel').textContent = `${dateKey} · ${activeSlot} 출석 ${checkedCount} / ${list.length}명`;
 
         document.getElementById('attendanceContentArea').innerHTML = list.length
           ? list.map((m) => {
-              const checked = Boolean(state.attendance[dateKey][m.id]);
+              const checked = Boolean(slotMap[m.id]);
+              const dayChecks = slots.filter((s) => Boolean(state.attendance[dateKey]?.[s]?.[m.id]));
               return `
                 <button type="button" data-att-id="${m.id}" class="att-row-btn w-full flex items-center justify-between px-4 py-3.5 rounded-2xl border ${checked ? 'bg-indigo-50 border-indigo-200' : 'bg-white border-slate-200'}">
                   <div class="text-left">
                     <div class="text-base font-extrabold text-slate-900">${m.name}</div>
-                    <div class="text-xs text-slate-500">${m.part} · ${m.role}${m.note ? ' · ' + m.note : ''}</div>
+                    <div class="text-xs text-slate-500">${m.part} · ${m.role}${dayChecks.length ? ' · 당일 ' + dayChecks.join('·') : ''}</div>
                   </div>
-                  <span class="px-3.5 py-1.5 rounded-xl text-sm font-extrabold ${checked ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'}">${checked ? '출석 O' : '미체크'}</span>
+                  <span class="px-3.5 py-1.5 rounded-xl text-sm font-extrabold ${checked ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'}">${checked ? `${activeSlot} O` : '미체크'}</span>
                 </button>`;
             }).join('')
           : `<div class="py-8 text-center text-sm text-slate-500">등록된 단원이 없습니다. <strong>DB</strong> 탭이나 <strong>백업·업로드</strong>에서 단원을 추가하거나 CSV를 올려주세요.</div>`;
@@ -674,7 +754,7 @@
         document.querySelectorAll('.att-row-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const id = btn.dataset.attId;
-            state.attendance[dateKey][id] = !state.attendance[dateKey][id];
+            slotMap[id] = !slotMap[id];
             saveState();
             render();
           });
@@ -723,9 +803,38 @@
 
       if (state.currentView === 'STATS') {
         const parts = ['소프라노', '알토', '테너', '베이스', '기타'];
+        const memberIds = new Set(choirMembers.map((m) => m.id));
+        const slotTotals = {};
+        let totalChecks = 0;
+
+        for (const daySlots of Object.values(state.attendance || {})) {
+          if (!daySlots || typeof daySlots !== 'object') continue;
+          for (const [slotName, sMap] of Object.entries(daySlots)) {
+            if (!sMap || typeof sMap !== 'object') continue;
+            for (const [memberId, checked] of Object.entries(sMap)) {
+              if (checked && memberIds.has(memberId)) {
+                slotTotals[slotName] = (slotTotals[slotName] || 0) + 1;
+                totalChecks += 1;
+              }
+            }
+          }
+        }
+
+        const slotSummaryHtml = Object.keys(slotTotals).length
+          ? `<div class="mt-4 space-y-2">
+              <div class="text-sm font-extrabold text-slate-800">회차별 누적 출석 (${totalChecks}건)</div>
+              ${Object.entries(slotTotals).map(([slot, cnt]) => `
+                <div class="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+                  <span class="text-sm font-bold text-indigo-950">${slot}</span>
+                  <span class="text-sm font-extrabold text-indigo-700">${cnt}건</span>
+                </div>`).join('')}
+            </div>`
+          : '';
+
         document.getElementById('statsContentArea').innerHTML = `
           <h3 class="text-lg font-extrabold mb-3">${state.currentChoir} 파트별 인원 (${choirMembers.length}명)</h3>
-          <div class="space-y-2">${parts.map((p) => `<div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-50 border"><span class="text-sm font-bold">${p}</span><span class="text-base font-extrabold">${choirMembers.filter((m) => m.part === p).length}명</span></div>`).join('')}</div>`;
+          <div class="space-y-2">${parts.map((p) => `<div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-50 border"><span class="text-sm font-bold">${p}</span><span class="text-base font-extrabold">${choirMembers.filter((m) => m.part === p).length}명</span></div>`).join('')}</div>
+          ${slotSummaryHtml}`;
       }
     }
 
@@ -739,6 +848,23 @@
     document.getElementById('openAddMemberBtn').addEventListener('click', () => openMemberModal(null));
     document.getElementById('closeMemberModalBtn').addEventListener('click', () => memberModal.classList.add('hidden'));
     memberModal.addEventListener('click', (e) => { if (e.target === memberModal) memberModal.classList.add('hidden'); });
+
+    document.getElementById('addSessionSlotBtn').addEventListener('click', () => {
+      const dateKey = state.selectedDate || formatLocalDate(new Date());
+      const currentSlots = getSlotsForDate(dateKey);
+      const nextLabel = prompt('추가할 회차 이름을 입력하세요 (예: 오후찬양, 특별집회, 3부)', `${currentSlots.length + 1}부`);
+      const label = String(nextLabel || '').trim();
+      if (!label) return;
+      const extra = Array.isArray(state.customSessionsByDate[dateKey]) ? state.customSessionsByDate[dateKey] : [];
+      if (!currentSlots.includes(label)) {
+        state.customSessionsByDate[dateKey] = [...extra, label];
+      }
+      ensureSlotMap(dateKey, label);
+      state.selectedSession = label;
+      saveState();
+      render();
+      showToast(`${dateKey}에 '${label}' 회차를 추가했습니다.`);
+    });
 
     document.getElementById('memberForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -817,7 +943,13 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (parsed?.state && Array.isArray(parsed.state.members)) {
-            state = { ...createInitialState(), ...parsed.state };
+            const init = createInitialState();
+            state = {
+              ...init,
+              ...parsed.state,
+              customSessionsByDate: parsed.state.customSessionsByDate && typeof parsed.state.customSessionsByDate === 'object' ? parsed.state.customSessionsByDate : {},
+              attendance: normalizeAttendanceMap(parsed.state.attendance)
+            };
           } else if (Array.isArray(parsed)) {
             mergeMembersSafely(parsed, state.currentChoir);
           } else {
