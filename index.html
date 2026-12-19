@@ -115,7 +115,7 @@
 
       <button id="openPrayerTabBtn" type="button" class="w-full text-left bg-white rounded-3xl border border-slate-200 p-5 shadow-sm active:scale-[0.99] flex items-center justify-between">
         <div>
-          <div class="text-xs font-bold text-emerald-700">연간 대표기도 담당 · 배치표 별도 관리</div>
+          <div class="text-xs font-bold text-emerald-700">월단위 자동배치 · DB 기도이력 제외</div>
           <div class="text-lg font-extrabold text-slate-900 mt-1">기도 탭 열기</div>
         </div>
         <span class="text-2xl text-emerald-700 font-bold">›</span>
@@ -145,7 +145,6 @@
           </div>
         </div>
 
-        <!-- 성가대 출석부 인쇄 포함 항목 체크버튼 바 -->
         <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
           <div class="text-xs font-extrabold text-slate-700">인쇄·저장 포함 항목 선택</div>
           <div class="flex flex-wrap gap-2">
@@ -174,7 +173,6 @@
           </button>
         </div>
 
-        <!-- 1일 2회 이상 회차 선택 바 -->
         <div class="space-y-2 pt-1">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold text-slate-700">당일 출석 회차</span>
@@ -207,7 +205,6 @@
           </div>
         </div>
 
-        <!-- 오케스트라 출석부 인쇄 포함 항목 체크버튼 바 -->
         <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-3 space-y-2">
           <div class="text-xs font-extrabold text-amber-900">인쇄·저장 포함 항목 선택</div>
           <div class="flex flex-wrap gap-2">
@@ -250,10 +247,10 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 id="prayerTabHeading" class="text-lg font-extrabold text-slate-900">대표기도 관리</h2>
-            <p id="prayerTabCaption" class="text-xs text-emerald-700 font-semibold mt-0.5">선택 날짜·회차 지정 및 연간 배치표</p>
+            <p id="prayerTabCaption" class="text-xs text-emerald-700 font-semibold mt-0.5">선택 날짜·회차 지정 및 월단위·연간 배치표</p>
           </div>
           <button type="button" data-open-print="PRAYER" class="open-print-btn px-3 py-2 rounded-2xl text-xs font-extrabold bg-slate-900 text-white active:scale-95 shrink-0">
-            🖨️ 인쇄
+            🖨️ 인쇄·공유
           </button>
         </div>
 
@@ -272,9 +269,6 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-extrabold text-emerald-900">🙏 해당 날짜·회차 담당자</div>
             <div class="flex items-center gap-1.5">
-              <button id="scheduleYearPrayerBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white active:scale-95">
-                연간 자동배치
-              </button>
               <button id="exportPrayerCsvBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-800 border border-slate-200 active:scale-95">
                 CSV 저장
               </button>
@@ -289,24 +283,79 @@
             </button>
           </div>
         </div>
+
+        <!-- DB 기도이력 제외 설정 및 월단위 자동배치 -->
+        <div class="rounded-2xl bg-amber-50/80 border border-amber-200 p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-amber-950">자동배치 (월단위 · DB 이력 제외)</span>
+            <span id="prayerEligibleCountBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-600 text-white">대상 0명</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <input id="prayerYearInput" type="number" min="2020" max="2099" class="px-2.5 py-2 rounded-xl text-sm font-extrabold border border-amber-300 bg-white" />
+            <select id="prayerAutoMonthSelect" aria-label="월단위 자동배치 대상 월" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-amber-300 bg-white">
+              <option value="1">1월</option><option value="2">2월</option><option value="3">3월</option>
+              <option value="4">4월</option><option value="5">5월</option><option value="6">6월</option>
+              <option value="7">7월</option><option value="8">8월</option><option value="9">9월</option>
+              <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+            </select>
+            <select id="prayerHistoryExcludeMode" aria-label="기도이력 제외 기준" class="px-2 py-2 rounded-xl text-xs font-bold border border-amber-300 bg-white">
+              <option value="ALL">전체 이력 제외</option>
+              <option value="YEAR">당해 이력 제외</option>
+              <option value="NONE">이력 미제외</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="scheduleMonthPrayerBtn" type="button" class="py-2.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white active:scale-95">
+              선택 월 자동배치
+            </button>
+            <button id="scheduleYearPrayerBtn" type="button" class="py-2.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white active:scale-95">
+              연간 전체 자동배치
+            </button>
+          </div>
+          <div id="prayerExcludedNamesBox" class="text-[11px] text-amber-900 bg-white/80 rounded-xl px-3 py-2 border border-amber-200">
+            제외 대상: 없음
+          </div>
+        </div>
       </div>
 
       <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 id="prayerScheduleTitle" class="text-base font-extrabold text-slate-900">연간 대표기도 배치표</h3>
-            <p class="text-xs text-slate-500">1주~52주 순차 배치 · 2째주 오후·특별 추가는 색상 구분</p>
+            <h3 id="prayerScheduleTitle" class="text-base font-extrabold text-slate-900">대표기도 배치표</h3>
+            <p class="text-xs text-slate-500">2째주·마지막주 오후(월례회) 및 특별 추가는 색상 구분</p>
           </div>
-          <div class="flex items-center gap-1.5">
-            <input id="prayerYearInput" type="number" min="2020" max="2099" class="w-24 px-3 py-2 rounded-xl text-sm font-extrabold border border-slate-300" />
-            <select id="prayerScheduleFilterSelect" class="px-3 py-2 rounded-xl text-sm font-bold border border-slate-300 bg-white">
-              <option value="ALL">전체</option>
-              <option value="오전">오전</option>
-              <option value="오후">오후</option>
+        </div>
+
+        <!-- 기도 기간 선정(시작월~종료월) 및 회차 필터 -->
+        <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-indigo-950">출력·조회 기간 설정</span>
+            <span id="prayerRangeBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-600 text-white">1~12월</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <select id="prayerStartMonthSelect" aria-label="시작월" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-indigo-200 bg-white">
+              <option value="1">1월</option><option value="2">2월</option><option value="3">3월</option>
+              <option value="4">4월</option><option value="5">5월</option><option value="6">6월</option>
+              <option value="7">7월</option><option value="8">8월</option><option value="9">9월</option>
+              <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
             </select>
-            <button id="regeneratePrayerYearBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 text-white active:scale-95">
-              재배치
-            </button>
+            <select id="prayerEndMonthSelect" aria-label="종료월" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-indigo-200 bg-white">
+              <option value="1">1월</option><option value="2">2월</option><option value="3">3월</option>
+              <option value="4">4월</option><option value="5">5월</option><option value="6">6월</option>
+              <option value="7">7월</option><option value="8">8월</option><option value="9">9월</option>
+              <option value="10">10월</option><option value="11">11월</option><option value="12" selected>12월</option>
+            </select>
+            <select id="prayerScheduleFilterSelect" aria-label="회차 필터" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-indigo-200 bg-white">
+              <option value="ALL">전체 회차</option>
+              <option value="오전">오전만</option>
+              <option value="오후">오후만</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-p-range="1,1" class="prayer-range-preset px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-indigo-200 text-indigo-900">1월</button>
+            <button type="button" data-p-range="1,3" class="prayer-range-preset px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-indigo-200 text-indigo-900">1~3월</button>
+            <button type="button" data-p-range="2,10" class="prayer-range-preset px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-indigo-200 text-indigo-900">2~10월</button>
+            <button type="button" data-p-range="1,12" class="prayer-range-preset px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-indigo-200 text-indigo-900">전체(1~12월)</button>
           </div>
         </div>
 
@@ -348,7 +397,7 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <div id="dbHeading" class="text-base font-extrabold text-slate-900">성가대 단원 DB</div>
-            <div class="text-xs text-slate-500">전화·주소·은행·계좌 및 추가/삭제 열을 관리합니다.</div>
+            <div class="text-xs text-slate-500">기도이력·제외여부·전화·주소·은행·계좌를 관리합니다.</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" data-open-print="DB" class="open-print-btn px-3 py-2.5 rounded-2xl text-xs font-extrabold bg-slate-100 text-slate-900 border border-slate-200 active:scale-95">
@@ -366,7 +415,6 @@
         </div>
       </div>
 
-      <!-- DB 추가/삭제 가능 열 관리 카드 -->
       <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2.5">
         <div class="text-sm font-extrabold text-slate-900">DB 열 관리 (추가·삭제)</div>
         <div class="flex gap-2">
@@ -416,6 +464,12 @@
 
       <div id="printSheetOptionsSummary" class="rounded-2xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs font-bold text-slate-700"></div>
 
+      <button id="actionCopyKakaoTxtBtn" type="button" class="w-full py-3.5 rounded-2xl text-sm font-extrabold bg-yellow-400 text-slate-950 active:scale-[0.99]">
+        💬 카톡 공유용 복사 (TXT)
+      </button>
+      <button id="actionExportTxtBtn" type="button" class="w-full py-3.5 rounded-2xl text-sm font-extrabold bg-sky-600 text-white active:scale-[0.99]">
+        📝 TXT 저장 (.txt)
+      </button>
       <button id="actionPrintNowBtn" type="button" class="w-full py-3.5 rounded-2xl text-sm font-extrabold bg-slate-900 text-white active:scale-[0.99]">
         🖨️ 프린트 (바로 인쇄)
       </button>
@@ -431,7 +485,7 @@
     </div>
   </div>
 
-  <!-- 단원 추가/수정 바텀 시트 (성가대 / 오케스트라 공용) -->
+  <!-- 단원 추가/수정 바텀 시트 -->
   <div id="memberModalBackdrop" class="hidden fixed inset-0 z-50 bg-slate-950/50 flex items-end justify-center">
     <form id="memberForm" class="w-full max-w-xl bg-white rounded-t-3xl p-5 space-y-3 safe-bottom shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -464,14 +518,8 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">악기 *</label>
           <input id="memberInstrumentInput" type="text" list="instrumentSuggestions" placeholder="바이올린, 첼로, 플루트..." class="w-full px-3 py-2.5 rounded-2xl text-sm border border-slate-300" />
           <datalist id="instrumentSuggestions">
-            <option value="바이올린"></option>
-            <option value="비올라"></option>
-            <option value="첼로"></option>
-            <option value="콘트라베이스"></option>
-            <option value="플루트"></option>
-            <option value="클라리넷"></option>
-            <option value="트럼펫"></option>
-            <option value="팀파니"></option>
+            <option value="바이올린"></option><option value="비올라"></option><option value="첼로"></option><option value="콘트라베이스"></option>
+            <option value="플루트"></option><option value="클라리넷"></option><option value="트럼펫"></option><option value="팀파니"></option>
           </datalist>
         </div>
         <div>
@@ -486,13 +534,10 @@
           </select>
         </div>
         <div class="col-span-2">
-          <label class="block text-xs font-bold text-slate-700 mb-1">직책 (예: 단원, 솔리스트, 악장)</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">직책</label>
           <input id="memberRoleInput" type="text" list="roleSuggestions" placeholder="단원, 솔리스트, 악장" class="w-full px-3 py-2.5 rounded-2xl text-sm border border-slate-300" />
           <datalist id="roleSuggestions">
-            <option value="단원"></option>
-            <option value="솔리스트"></option>
-            <option value="악장"></option>
-            <option value="수석"></option>
+            <option value="단원"></option><option value="솔리스트"></option><option value="악장"></option><option value="수석"></option>
           </datalist>
         </div>
         <div>
@@ -514,6 +559,23 @@
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">계좌번호</label>
           <input id="memberAccountInput" type="text" placeholder="계좌번호 입력" class="w-full px-3 py-2.5 rounded-2xl text-sm border border-slate-300" />
+        </div>
+        <div id="memberPrayerHistoryWrap" class="col-span-2 rounded-2xl bg-emerald-50/70 border border-emerald-200 p-3 space-y-2">
+          <div class="text-xs font-extrabold text-emerald-900">DB 기도이력 (자동배치 제외 기준)</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">최근 기도일</label>
+              <input id="memberLastPrayerDateInput" type="date" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">누적 기도횟수</label>
+              <input id="memberPrayerCountInput" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 bg-white" />
+            </div>
+          </div>
+          <label class="flex items-center gap-2 text-xs font-bold text-rose-800 cursor-pointer pt-1">
+            <input id="memberExcludePrayerInput" type="checkbox" class="accent-rose-600" />
+            기도 자동배치에서 항상 제외
+          </label>
         </div>
         <div class="col-span-2">
           <label class="block text-xs font-bold text-slate-700 mb-1">비고</label>
@@ -551,7 +613,7 @@
     </div>
   </div>
 
-  <!-- 스마트폰 하단 고정 탭바 (6탭: 메인 / 출석부 / 오케스트라 / 기도 / 통계 / DB) -->
+  <!-- 스마트폰 하단 고정 탭바 (6탭) -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 safe-bottom">
     <div class="max-w-xl mx-auto grid grid-cols-6 px-0.5 pt-1.5">
       <button id="topTabMain" type="button" class="py-2 rounded-2xl flex flex-col items-center text-[11px] font-extrabold text-indigo-600 bg-indigo-50">
@@ -579,7 +641,7 @@
   <div id="toastBox" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-sm font-semibold shadow-lg whitespace-nowrap"></div>
 
   <script>
-    const STORAGE_KEY = 'choir_attendance_state_v4';
+    const STORAGE_KEY = 'choir_attendance_state_v6';
     const DEFAULT_SLOTS = ['오전', '오후'];
     let pendingPrintScope = 'MAIN';
 
@@ -603,6 +665,12 @@
       return dates;
     }
 
+    function getLastSundaySetOfYear(year) {
+      const lastByMonth = new Map();
+      getSundaysOfYear(year).forEach((d) => lastByMonth.set(d.slice(0, 7), d));
+      return new Set(lastByMonth.values());
+    }
+
     function getYearWeekNumberMap(year) {
       const map = new Map();
       getSundaysOfYear(year).forEach((d, idx) => map.set(d, idx + 1));
@@ -619,8 +687,18 @@
       return day >= 8 && day <= 14;
     }
 
-    function isSpecialOrSecondAfternoon(dateKey, slotName) {
-      if (slotName === '오후' && isSecondSunday(dateKey)) return true;
+    function isLastSundayOfMonth(dateKey, lastSundaySet) {
+      if (lastSundaySet?.has(dateKey)) return true;
+      const parts = String(dateKey || '').split('-').map(Number);
+      if (parts.length !== 3) return false;
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      if (d.getDay() !== 0) return false;
+      const nextWeek = new Date(parts[0], parts[1] - 1, parts[2] + 7);
+      return nextWeek.getMonth() !== d.getMonth();
+    }
+
+    function isSpecialOrHighlightAfternoon(dateKey, slotName, lastSundaySet) {
+      if (slotName === '오후' && (isSecondSunday(dateKey) || isLastSundayOfMonth(dateKey, lastSundaySet))) return true;
       return !DEFAULT_SLOTS.includes(slotName);
     }
 
@@ -639,9 +717,8 @@
         if (!entry || typeof entry !== 'object') continue;
         const values = Object.values(entry);
         const isLegacyFlat = values.some((v) => typeof v === 'boolean');
-        if (isLegacyFlat) {
-          out[dateKey] = { 오전: { ...entry } };
-        } else {
+        if (isLegacyFlat) out[dateKey] = { 오전: { ...entry } };
+        else {
           out[dateKey] = {};
           for (const [slotName, slotMap] of Object.entries(entry)) {
             if (slotMap && typeof slotMap === 'object') out[dateKey][slotName] = { ...slotMap };
@@ -658,6 +735,9 @@
         dbScope: 'CHOIR',
         selectedDate: formatLocalDate(new Date()),
         selectedSession: '오전',
+        prayerRange: { startMonth: 1, endMonth: 12 },
+        prayerAutoMonth: new Date().getMonth() + 1,
+        prayerHistoryExcludeMode: 'ALL',
         customSessionsByDate: {},
         prayerAssignments: {},
         customColumns: [],
@@ -675,16 +755,21 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('choir_attendance_state_v3') || localStorage.getItem('choir_attendance_state_v2');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('choir_attendance_state_v5') || localStorage.getItem('choir_attendance_state_v4');
         if (!raw) return createInitialState();
         const parsed = JSON.parse(raw);
         const init = createInitialState();
+        const sm = Math.min(12, Math.max(1, Number(parsed.prayerRange?.startMonth || 1)));
+        const em = Math.min(12, Math.max(1, Number(parsed.prayerRange?.endMonth || 12)));
         return {
           ...init,
           ...parsed,
           dbScope: parsed.dbScope === 'ORCHESTRA' ? 'ORCHESTRA' : 'CHOIR',
           selectedDate: parsed.selectedDate || formatLocalDate(new Date()),
           selectedSession: parsed.selectedSession || '오전',
+          prayerRange: sm <= em ? { startMonth: sm, endMonth: em } : { startMonth: em, endMonth: sm },
+          prayerAutoMonth: Math.min(12, Math.max(1, Number(parsed.prayerAutoMonth || (new Date().getMonth() + 1)))),
+          prayerHistoryExcludeMode: ['ALL', 'YEAR', 'NONE'].includes(parsed.prayerHistoryExcludeMode) ? parsed.prayerHistoryExcludeMode : 'ALL',
           customSessionsByDate: parsed.customSessionsByDate && typeof parsed.customSessionsByDate === 'object' ? parsed.customSessionsByDate : {},
           prayerAssignments: parsed.prayerAssignments && typeof parsed.prayerAssignments === 'object' ? parsed.prayerAssignments : {},
           customColumns: Array.isArray(parsed.customColumns) ? parsed.customColumns.map(String).filter(Boolean) : [],
@@ -730,6 +815,20 @@
       return '기타';
     }
 
+    function isDateInPrayerRange(dateKey) {
+      const month = Number(String(dateKey || '').split('-')[1] || 0);
+      if (!month) return false;
+      const start = Number(state.prayerRange?.startMonth || 1);
+      const end = Number(state.prayerRange?.endMonth || 12);
+      return month >= Math.min(start, end) && month <= Math.max(start, end);
+    }
+
+    function formatPrayerRangeText() {
+      const s = Number(state.prayerRange?.startMonth || 1);
+      const e = Number(state.prayerRange?.endMonth || 12);
+      return s === e ? `${s}월` : `${s}~${e}월`;
+    }
+
     function getSortedChoirMembers(choir) {
       return state.members
         .filter((m) => m.choir === choir)
@@ -742,6 +841,52 @@
         .filter((m) => m.choir === choir)
         .slice()
         .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ko'));
+    }
+
+    function getAssignedMemberIdsInAssignments(choir, yearFilter) {
+      const ids = new Set();
+      const choirMap = state.prayerAssignments?.[choir] || {};
+      for (const [yStr, yearMap] of Object.entries(choirMap)) {
+        if (yearFilter && String(yearFilter) !== String(yStr)) continue;
+        if (!yearMap || typeof yearMap !== 'object') continue;
+        for (const daySlots of Object.values(yearMap)) {
+          if (!daySlots || typeof daySlots !== 'object') continue;
+          for (const memberId of Object.values(daySlots)) {
+            if (memberId) ids.add(memberId);
+          }
+        }
+      }
+      return ids;
+    }
+
+    function getPrayerExclusionInfo(choir, year) {
+      const mode = state.prayerHistoryExcludeMode || 'ALL';
+      const sorted = getSortedChoirMembers(choir);
+      const assignedAll = getAssignedMemberIdsInAssignments(choir, null);
+      const assignedYear = getAssignedMemberIdsInAssignments(choir, year);
+
+      const excluded = [];
+      const eligible = [];
+
+      sorted.forEach((m) => {
+        const hasDbHistory = Boolean(m.excludePrayer) || Number(m.prayerCount || 0) > 0 || Boolean(m.lastPrayerDate);
+        const hasAssignedHistory = mode === 'ALL' ? assignedAll.has(m.id) : (mode === 'YEAR' ? assignedYear.has(m.id) : false);
+        const shouldExclude = mode !== 'NONE' && (hasDbHistory || hasAssignedHistory);
+        if (shouldExclude) excluded.push(m);
+        else eligible.push(m);
+      });
+
+      return { eligible, excluded };
+    }
+
+    function recordMemberPrayerHistory(choir, memberId, dateKey) {
+      if (!memberId) return;
+      const target = state.members.find((m) => m.id === memberId && m.choir === choir);
+      if (!target) return;
+      target.prayerCount = Number(target.prayerCount || 0) + 1;
+      if (!target.lastPrayerDate || String(dateKey) > String(target.lastPrayerDate)) {
+        target.lastPrayerDate = dateKey;
+      }
     }
 
     function getPrayerMemberId(choir, dateKey, slotName) {
@@ -761,26 +906,51 @@
       }
     }
 
-    function assignYearlyPrayersAlphabetically(choir, year) {
-      const sorted = getSortedChoirMembers(choir);
-      if (!sorted.length) {
+    function assignPrayersForTargetDates(choir, year, targetDates) {
+      const { eligible, excluded } = getPrayerExclusionInfo(choir, year);
+      const pool = eligible.length ? eligible : getSortedChoirMembers(choir);
+      if (!pool.length) {
         showToast(`${choir}에 등록된 단원이 없습니다.`);
-        return { morningCount: 0, afternoonCount: 0 };
+        return { morningCount: 0, afternoonCount: 0, usedFallbackAll: false, excludedCount: excluded.length };
       }
-      const sundays = getSundaysOfYear(year);
+
+      const lastSundaySet = getLastSundaySetOfYear(year);
       const yStr = String(year);
       state.prayerAssignments[choir] = state.prayerAssignments[choir] || {};
-      state.prayerAssignments[choir][yStr] = {};
+      state.prayerAssignments[choir][yStr] = state.prayerAssignments[choir][yStr] || {};
+
       let seq = 0, morningCount = 0, afternoonCount = 0;
-      sundays.forEach((dateKey) => {
-        state.prayerAssignments[choir][yStr][dateKey] = { 오전: sorted[seq % sorted.length].id };
+      targetDates.forEach((dateKey) => {
+        const morningMember = pool[seq % pool.length];
+        state.prayerAssignments[choir][yStr][dateKey] = {
+          ...(state.prayerAssignments[choir][yStr][dateKey] || {}),
+          오전: morningMember.id
+        };
+        recordMemberPrayerHistory(choir, morningMember.id, dateKey);
         seq += 1; morningCount += 1;
-        if (isSecondSunday(dateKey)) {
-          state.prayerAssignments[choir][yStr][dateKey].오후 = sorted[seq % sorted.length].id;
+
+        if (isSecondSunday(dateKey) || isLastSundayOfMonth(dateKey, lastSundaySet)) {
+          const afternoonMember = pool[seq % pool.length];
+          state.prayerAssignments[choir][yStr][dateKey].오후 = afternoonMember.id;
+          recordMemberPrayerHistory(choir, afternoonMember.id, dateKey);
           seq += 1; afternoonCount += 1;
         }
       });
-      return { morningCount, afternoonCount };
+
+      return { morningCount, afternoonCount, usedFallbackAll: eligible.length === 0, excludedCount: excluded.length };
+    }
+
+    function assignMonthPrayers(choir, year, month) {
+      const mStr = String(month).padStart(2, '0');
+      const monthSundays = getSundaysOfYear(year).filter((d) => d.startsWith(`${year}-${mStr}-`));
+      return assignPrayersForTargetDates(choir, year, monthSundays);
+    }
+
+    function assignYearlyPrayersAlphabetically(choir, year) {
+      const sundays = getSundaysOfYear(year);
+      state.prayerAssignments[choir] = state.prayerAssignments[choir] || {};
+      state.prayerAssignments[choir][String(year)] = {};
+      return assignPrayersForTargetDates(choir, year, sundays);
     }
 
     function getSlotsForDate(dateKey) {
@@ -844,7 +1014,10 @@
           bank: cols[7] || '',
           account: cols[8] || '',
           note: cols[9] || '',
-          address: cols[10] || ''
+          address: cols[10] || '',
+          lastPrayerDate: cols[11] || '',
+          prayerCount: Number(cols[12] || 0),
+          excludePrayer: /^(1|TRUE|Y|예|제외)$/i.test(cols[13] || '')
         };
       }).filter((r) => r.name);
     }
@@ -918,7 +1091,10 @@
         const choirYearMap = state.prayerAssignments?.[choir]?.[String(year)] || {};
         const memberMap = new Map(choirMembers.map((m) => [m.id, m]));
         const weekMap = getYearWeekNumberMap(year);
-        const dates = Array.from(new Set([...getSundaysOfYear(year), ...Object.keys(choirYearMap)])).filter((d) => d.startsWith(`${year}-`)).sort();
+        const rangeLabel = formatPrayerRangeText();
+        const dates = Array.from(new Set([...getSundaysOfYear(year), ...Object.keys(choirYearMap)]))
+          .filter((d) => d.startsWith(`${year}-`) && isDateInPrayerRange(d))
+          .sort();
         const rows = [];
         dates.forEach((d) => {
           const daySlots = choirYearMap[d] || {};
@@ -930,9 +1106,9 @@
           });
         });
         return {
-          title: `${choir} ${year}년 대표기도 배치표`,
-          subtitle: `회차필터: ${filterSlot} · 1~${weekMap.size || 52}주 순차 배치`,
-          fileBase: `prayer-${choir}-${year}`,
+          title: `${choir} ${year}년 ${rangeLabel} 대표기도 배치표`,
+          subtitle: `기간: ${rangeLabel} · 회차: ${filterSlot}`,
+          fileBase: `prayer-${choir}-${year}-${state.prayerRange.startMonth}-${state.prayerRange.endMonth}`,
           headers: ['날짜', '회차', '비고', '파트', '담당자'],
           rows
         };
@@ -957,8 +1133,8 @@
           title: `${choir} 단원 명단 DB`,
           subtitle: `필터: ${state.dbFilter} · ${rows.length}명`,
           fileBase: `members-${choir}-${dateKey}`,
-          headers: ['파트', '이름', '구분', '직책', '전화번호', '주소', '은행명', '계좌번호', ...state.customColumns, '비고'],
-          rows: rows.map((m) => [m.part, m.name, m.category === 'HONORARIUM' ? '사례' : '일반', m.role || '단원', m.phone || '-', m.address || '-', m.bank || '-', m.account || '-', ...state.customColumns.map((c) => m.extraFields?.[c] || '-'), m.note || '-'])
+          headers: ['파트', '이름', '구분', '직책', '전화번호', '최근기도일', '기도횟수', '자동배치제외', ...state.customColumns, '비고'],
+          rows: rows.map((m) => [m.part, m.name, m.category === 'HONORARIUM' ? '사례' : '일반', m.role || '단원', m.phone || '-', m.lastPrayerDate || '-', String(Number(m.prayerCount || 0)), m.excludePrayer ? '제외' : '-', ...state.customColumns.map((c) => m.extraFields?.[c] || '-'), m.note || '-'])
         };
       }
 
@@ -986,6 +1162,31 @@
           ['오케스트라', `${orchMembers.length}명`]
         ]
       };
+    }
+
+    function buildKakaoShareText(data) {
+      const lines = [`[${data.title}]`, data.subtitle, '----------------------'];
+      data.rows.forEach((row) => lines.push(row.join(' | ')));
+      return lines.join('\n');
+    }
+
+    async function copyKakaoShareText(data) {
+      const text = buildKakaoShareText(data);
+      try {
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+        else {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        }
+        showToast('카톡 공유용 텍스트를 복사했습니다.');
+      } catch { showToast('복사에 실패했습니다. TXT 저장을 이용하세요.'); }
+    }
+
+    function exportAsTxt(data) {
+      const blob = new Blob(['\uFEFF' + buildKakaoShareText(data)], { type: 'text/plain;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `${data.fileBase}.txt`; a.click(); URL.revokeObjectURL(url);
+      showToast('TXT 파일을 저장했습니다.');
     }
 
     function syncPrintSheetArea(data) {
@@ -1047,6 +1248,7 @@
       document.getElementById('memberPartWrap').classList.toggle('hidden', isOrch);
       document.getElementById('memberInstrumentWrap').classList.toggle('hidden', !isOrch);
       document.getElementById('memberCategoryWrap').classList.toggle('hidden', isOrch);
+      document.getElementById('memberPrayerHistoryWrap').classList.toggle('hidden', isOrch);
       document.getElementById('memberPartInput').value = normalizePart(member?.part || '소프라노');
       document.getElementById('memberInstrumentInput').value = member?.instrument || '';
       document.getElementById('memberNameInput').value = member?.name || '';
@@ -1057,6 +1259,9 @@
       document.getElementById('memberFeeInput').value = Number(member?.fee || 0);
       document.getElementById('memberBankInput').value = member?.bank || '';
       document.getElementById('memberAccountInput').value = member?.account || '';
+      document.getElementById('memberLastPrayerDateInput').value = member?.lastPrayerDate || '';
+      document.getElementById('memberPrayerCountInput').value = Number(member?.prayerCount || 0);
+      document.getElementById('memberExcludePrayerInput').checked = Boolean(member?.excludePrayer);
       document.getElementById('memberNoteInput').value = member?.note || '';
       document.getElementById('memberCustomFieldsContainer').innerHTML = state.customColumns.map((colName) => `
         <div>
@@ -1075,11 +1280,25 @@
       const sortedMembers = getSortedChoirMembers(state.currentChoir);
       const choirYearMap = state.prayerAssignments?.[state.currentChoir]?.[String(year)] || {};
       const weekMap = getYearWeekNumberMap(year);
+      const lastSundaySet = getLastSundaySetOfYear(year);
+      const rangeText = formatPrayerRangeText();
+
+      document.getElementById('prayerAutoMonthSelect').value = String(state.prayerAutoMonth);
+      document.getElementById('prayerHistoryExcludeMode').value = state.prayerHistoryExcludeMode;
+      const { eligible, excluded } = getPrayerExclusionInfo(state.currentChoir, year);
+      document.getElementById('prayerEligibleCountBadge').textContent = `대상 ${eligible.length}명 / 제외 ${excluded.length}명`;
+      document.getElementById('prayerExcludedNamesBox').textContent = excluded.length
+        ? `제외 대상: ${excluded.map((m) => `${m.name}(${Number(m.prayerCount || 0)}회${m.excludePrayer ? '·고정제외' : ''})`).join(', ')}`
+        : '제외 대상: 없음 (기도이력 있는 단원을 제외하고 자동배치합니다.)';
+
+      document.getElementById('prayerStartMonthSelect').value = String(state.prayerRange.startMonth);
+      document.getElementById('prayerEndMonthSelect').value = String(state.prayerRange.endMonth);
+      document.getElementById('prayerRangeBadge').textContent = rangeText;
 
       document.getElementById('prayerDateInput').value = dateKey;
       document.getElementById('prayerSlotSelect').innerHTML = slots.map((s) => `<option value="${escapeHtml(s)}" ${s === activeSlot ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
       document.getElementById('prayerTabHeading').textContent = `${state.currentChoir} 대표기도 관리`;
-      document.getElementById('prayerTabCaption').textContent = `${dateKey} · ${activeSlot} 기준 (가나다순 ${sortedMembers.length}명)`;
+      document.getElementById('prayerTabCaption').textContent = `${dateKey} · ${activeSlot} 기준 · 기간 ${rangeText}`;
 
       const currentPrayerId = getPrayerMemberId(state.currentChoir, dateKey, activeSlot);
       const pSel = document.getElementById('prayerMemberSelect');
@@ -1089,9 +1308,11 @@
       document.getElementById('prayerYearInput').value = year;
       document.getElementById('addPrayerDateInput').value = document.getElementById('addPrayerDateInput').value || dateKey;
       document.getElementById('addPrayerMemberInput').innerHTML = `<option value="">담당자 선택</option>` + sortedMembers.map((m) => `<option value="${m.id}">${m.name} (${m.part})</option>`).join('');
-      document.getElementById('prayerScheduleTitle').textContent = `${state.currentChoir} ${year}년 대표기도 배치표`;
+      document.getElementById('prayerScheduleTitle').textContent = `${state.currentChoir} ${year}년 ${rangeText} 배치표`;
 
-      const dates = Array.from(new Set([...getSundaysOfYear(year), ...Object.keys(choirYearMap)])).filter((d) => d.startsWith(`${year}-`)).sort();
+      const dates = Array.from(new Set([...getSundaysOfYear(year), ...Object.keys(choirYearMap)]))
+        .filter((d) => d.startsWith(`${year}-`) && isDateInPrayerRange(d))
+        .sort();
       const entries = [];
       dates.forEach((dKey) => {
         const daySlots = choirYearMap[dKey] || {};
@@ -1103,12 +1324,26 @@
       });
 
       document.getElementById('prayerScheduleList').innerHTML = entries.length ? entries.map((entry) => {
-        const highlighted = isSpecialOrSecondAfternoon(entry.dateKey, entry.slotName);
-        const cardClass = highlighted ? 'rounded-2xl bg-amber-50/90 border-2 border-amber-300 p-3 space-y-2' : 'rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2';
-        const badgeClass = highlighted ? 'bg-amber-500 text-white' : (entry.slotName === '오후' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800');
+        const isLast = entry.slotName === '오후' && isLastSundayOfMonth(entry.dateKey, lastSundaySet);
+        const isSpecial = !DEFAULT_SLOTS.includes(entry.slotName);
+        const highlighted = isSpecialOrHighlightAfternoon(entry.dateKey, entry.slotName, lastSundaySet);
+        const cardClass = isSpecial
+          ? 'rounded-2xl bg-violet-50/90 border-2 border-violet-300 p-3 space-y-2'
+          : isLast
+            ? 'rounded-2xl bg-sky-50/90 border-2 border-sky-300 p-3 space-y-2'
+            : highlighted
+              ? 'rounded-2xl bg-amber-50/90 border-2 border-amber-300 p-3 space-y-2'
+              : 'rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2';
+        const badgeClass = isSpecial
+          ? 'bg-violet-600 text-white'
+          : isLast
+            ? 'bg-sky-600 text-white'
+            : highlighted
+              ? 'bg-amber-500 text-white'
+              : 'bg-emerald-100 text-emerald-800';
         const optionsHtml = `<option value="">미배치</option>` + sortedMembers.map((m) => `<option value="${m.id}" ${m.id === entry.memberId ? 'selected' : ''}>${m.name} (${m.part})</option>`).join('');
         return `<div class="${cardClass}"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5 flex-wrap"><span class="text-sm font-extrabold text-slate-900">${entry.dateKey}</span><span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${badgeClass}">${escapeHtml(entry.slotName)}</span><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">${escapeHtml(formatPrayerWeekNote(entry.dateKey, weekMap))}</span></div><button type="button" data-p-date="${entry.dateKey}" data-p-slot="${entry.slotName}" class="prayer-del-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700">삭제</button></div><select data-p-date="${entry.dateKey}" data-p-slot="${entry.slotName}" class="prayer-edit-select w-full px-3 py-2 rounded-xl text-sm font-bold bg-white border border-slate-300 text-slate-900">${optionsHtml}</select></div>`;
-      }).join('') : `<div class="py-8 text-center text-sm text-slate-500">배치된 일정이 없습니다. <strong>연간 자동배치</strong>를 누르거나 위에서 직접 추가하세요.</div>`;
+      }).join('') : `<div class="py-8 text-center text-sm text-slate-500">선택 기간(${rangeText})에 배치된 일정이 없습니다.</div>`;
 
       document.querySelectorAll('.prayer-edit-select').forEach((sel) => sel.addEventListener('change', () => { setPrayerMemberId(state.currentChoir, sel.dataset.pDate, sel.dataset.pSlot, sel.value); saveState(); render(); showToast('배치를 수정했습니다.'); }));
       document.querySelectorAll('.prayer-del-btn').forEach((btn) => btn.addEventListener('click', () => { setPrayerMemberId(state.currentChoir, btn.dataset.pDate, btn.dataset.pSlot, ''); saveState(); render(); showToast('배치 일정을 삭제했습니다.'); }));
@@ -1203,9 +1438,7 @@
         document.querySelectorAll('.orch-row-btn').forEach((btn) => btn.addEventListener('click', () => { const id = btn.dataset.orchId; dayMap[id] = !dayMap[id]; saveState(); render(); }));
       }
 
-      if (state.currentView === 'PRAYER') {
-        renderPrayerTab();
-      }
+      if (state.currentView === 'PRAYER') renderPrayerTab();
 
       if (state.currentView === 'DB') {
         const isOrch = state.dbScope === 'ORCHESTRA';
@@ -1229,7 +1462,8 @@
           .filter((m) => !q || [m.name, m.part, m.instrument, m.role, m.phone, m.address, m.bank, m.account, m.note].some((v) => String(v || '').toLowerCase().includes(q)));
 
         document.getElementById('dbTableContainer').innerHTML = rows.length ? rows.map((m) => {
-          const info = [m.phone ? `📞 ${m.phone}` : '', m.address ? `📍 ${m.address}` : '', (m.bank || m.account) ? `🏦 ${m.bank || ''} ${m.account || ''}`.trim() : ''].filter(Boolean).join(' · ');
+          const prayerMeta = !isOrch ? `🙏 ${Number(m.prayerCount || 0)}회${m.lastPrayerDate ? ` (${m.lastPrayerDate})` : ''}${m.excludePrayer ? ' · 제외' : ''}` : '';
+          const info = [prayerMeta, m.phone ? `📞 ${m.phone}` : '', m.address ? `📍 ${m.address}` : '', (m.bank || m.account) ? `🏦 ${m.bank || ''} ${m.account || ''}`.trim() : ''].filter(Boolean).join(' · ');
           return `<div class="flex items-start justify-between gap-2 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200"><div class="min-w-0"><div class="text-base font-extrabold text-slate-900 truncate">${m.name} <span class="text-xs font-bold text-slate-500">${isOrch ? (m.instrument || '') : (m.category === 'HONORARIUM' ? '사례' : '일반')}</span></div><div class="text-xs text-slate-500 truncate">${isOrch ? '' : m.part + ' · '}${m.role || '단원'}${m.note ? ' · ' + m.note : ''}</div>${info ? `<div class="text-[11px] text-slate-600 mt-1 break-all">${escapeHtml(info)}</div>` : ''}</div><div class="flex items-center gap-1.5 shrink-0"><button type="button" data-edit-id="${m.id}" class="edit-member-btn text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800">수정</button><button type="button" data-del-id="${m.id}" class="del-member-btn text-xs font-bold px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700">삭제</button></div></div>`;
         }).join('') : `<div class="py-8 text-center text-sm text-slate-500">표시할 단원이 없습니다.</div>`;
 
@@ -1272,6 +1506,8 @@
     }));
     document.getElementById('closePrintActionSheetBtn').addEventListener('click', () => printActionSheet.classList.add('hidden'));
     printActionSheet.addEventListener('click', (e) => { if (e.target === printActionSheet) printActionSheet.classList.add('hidden'); });
+    document.getElementById('actionCopyKakaoTxtBtn').addEventListener('click', async () => { await copyKakaoShareText(buildExportData(pendingPrintScope)); printActionSheet.classList.add('hidden'); });
+    document.getElementById('actionExportTxtBtn').addEventListener('click', () => { exportAsTxt(buildExportData(pendingPrintScope)); printActionSheet.classList.add('hidden'); });
     document.getElementById('actionPrintNowBtn').addEventListener('click', () => { syncPrintSheetArea(buildExportData(pendingPrintScope)); printActionSheet.classList.add('hidden'); setTimeout(() => window.print(), 80); });
     document.getElementById('actionExportPdfBtn').addEventListener('click', () => { syncPrintSheetArea(buildExportData(pendingPrintScope)); printActionSheet.classList.add('hidden'); showToast('인쇄 창에서 "PDF로 저장"을 선택하세요.'); setTimeout(() => window.print(), 120); });
     document.getElementById('actionExportExcelBtn').addEventListener('click', () => { exportAsExcel(buildExportData(pendingPrintScope)); printActionSheet.classList.add('hidden'); });
@@ -1336,6 +1572,9 @@
           fee: Number(document.getElementById('memberFeeInput').value || 0),
           bank: document.getElementById('memberBankInput').value.trim(),
           account: document.getElementById('memberAccountInput').value.trim(),
+          lastPrayerDate: document.getElementById('memberLastPrayerDateInput').value,
+          prayerCount: Number(document.getElementById('memberPrayerCountInput').value || 0),
+          excludePrayer: document.getElementById('memberExcludePrayerInput').checked,
           note: document.getElementById('memberNoteInput').value.trim(),
           extraFields
         };
@@ -1367,7 +1606,7 @@
       const isOrch = state.dbScope === 'ORCHESTRA';
       const csv = isOrch
         ? '찬양대,악기,이름,직책,전화번호,주소,은행명,계좌번호,사례비,비고\n호산나,바이올린,김연주,악장,010-1234-5678,서울시,신한,110-123-456789,50000,정기'
-        : '찬양대,파트,이름,구분,직책,전화번호,사례비,은행명,계좌번호,비고,주소\n호산나,소프라노,홍길동,GENERAL,단원,010-0000-0000,0,국민,000-00-000000,NO.1,서울시';
+        : '찬양대,파트,이름,구분,직책,전화번호,사례비,은행명,계좌번호,비고,주소,최근기도일,기도횟수,자동배치제외\n호산나,소프라노,홍길동,GENERAL,단원,010-0000-0000,0,국민,000-00-000000,NO.1,서울시,,0,N';
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = isOrch ? 'orchestra-template.csv' : 'members-template.csv'; a.click();
     });
@@ -1379,14 +1618,41 @@
     document.getElementById('importJsonInput').addEventListener('change', (e) => { const file = e.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(reader.result); if (parsed?.state) { state = { ...createInitialState(), ...parsed.state }; saveState(); backupSheet.classList.add('hidden'); render(); showToast('JSON 복원 완료'); } } catch { showToast('JSON 형식 오류'); } }; reader.readAsText(file, 'utf-8'); e.target.value = ''; });
     document.getElementById('exportCsvBackupSheetBtn').addEventListener('click', () => { const data = buildExportData('DB'); const lines = [data.headers.join(','), ...data.rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))]; const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${data.fileBase}.csv`; a.click(); showToast('CSV 백업 완료'); });
 
+    function applyPrayerMonthRange(startM, endM) {
+      const s = Math.min(12, Math.max(1, Number(startM || 1)));
+      const e = Math.min(12, Math.max(1, Number(endM || 12)));
+      state.prayerRange = s <= e ? { startMonth: s, endMonth: e } : { startMonth: e, endMonth: s };
+      saveState(); render();
+    }
+
+    document.getElementById('prayerAutoMonthSelect').addEventListener('change', (e) => { state.prayerAutoMonth = Number(e.target.value); saveState(); });
+    document.getElementById('prayerHistoryExcludeMode').addEventListener('change', (e) => { state.prayerHistoryExcludeMode = e.target.value; saveState(); render(); });
+    document.getElementById('scheduleMonthPrayerBtn').addEventListener('click', () => {
+      const y = Number(document.getElementById('prayerYearInput').value) || Number(state.selectedDate.slice(0, 4));
+      const m = Number(document.getElementById('prayerAutoMonthSelect').value);
+      const res = assignMonthPrayers(state.currentChoir, y, m);
+      if (res.morningCount) {
+        state.prayerRange = { startMonth: m, endMonth: m };
+        saveState(); render();
+        showToast(`${y}년 ${m}월 오전 ${res.morningCount}주 + 오후 ${res.afternoonCount}회 배치${res.usedFallbackAll ? ' (대상 부족으로 전체 순환)' : ''}`);
+      }
+    });
+
+    document.getElementById('prayerStartMonthSelect').addEventListener('change', (e) => applyPrayerMonthRange(e.target.value, state.prayerRange.endMonth));
+    document.getElementById('prayerEndMonthSelect').addEventListener('change', (e) => applyPrayerMonthRange(state.prayerRange.startMonth, e.target.value));
+    document.querySelectorAll('.prayer-range-preset').forEach((btn) => btn.addEventListener('click', () => {
+      const [s, e] = btn.dataset.pRange.split(',').map(Number);
+      applyPrayerMonthRange(s, e);
+      showToast(`기도 기간을 ${formatPrayerRangeText()}로 설정했습니다.`);
+    }));
+
     document.getElementById('prayerDateInput').addEventListener('change', (e) => { if (!e.target.value) return; state.selectedDate = e.target.value; saveState(); render(); });
     document.getElementById('prayerSlotSelect').addEventListener('change', (e) => { state.selectedSession = e.target.value; saveState(); render(); });
     document.getElementById('prayerPrevSundayBtn').addEventListener('click', () => { state.selectedDate = getPreviousSundayDateStr(state.selectedDate); saveState(); render(); });
     document.getElementById('prayerMemberSelect').addEventListener('change', (e) => { setPrayerMemberId(state.currentChoir, state.selectedDate, state.selectedSession, e.target.value); saveState(); render(); showToast('대표기도 저장'); });
     document.getElementById('clearPrayerBtn').addEventListener('click', () => { setPrayerMemberId(state.currentChoir, state.selectedDate, state.selectedSession, ''); saveState(); render(); showToast('대표기도 해제'); });
-    document.getElementById('scheduleYearPrayerBtn').addEventListener('click', () => { const y = Number(document.getElementById('prayerYearInput').value) || Number(state.selectedDate.slice(0, 4)); const res = assignYearlyPrayersAlphabetically(state.currentChoir, y); if (res.morningCount) { saveState(); render(); showToast(`${y}년 오전 ${res.morningCount}주 + 2째주 오후 ${res.afternoonCount}회 배치`); } });
-    document.getElementById('regeneratePrayerYearBtn').addEventListener('click', () => { const y = Number(document.getElementById('prayerYearInput').value); const res = assignYearlyPrayersAlphabetically(state.currentChoir, y); if (res.morningCount) { saveState(); render(); showToast('재배치 완료'); } });
-    document.getElementById('addPrayerEntryBtn').addEventListener('click', () => { const d = document.getElementById('addPrayerDateInput').value; const s = document.getElementById('addPrayerSlotInput').value; const m = document.getElementById('addPrayerMemberInput').value; if (!d || !m) return showToast('날짜와 담당자를 선택하세요.'); setPrayerMemberId(state.currentChoir, d, s, m); saveState(); render(); showToast('배치 추가 완료'); });
+    document.getElementById('scheduleYearPrayerBtn').addEventListener('click', () => { const y = Number(document.getElementById('prayerYearInput').value) || Number(state.selectedDate.slice(0, 4)); const res = assignYearlyPrayersAlphabetically(state.currentChoir, y); if (res.morningCount) { saveState(); render(); showToast(`${y}년 오전 ${res.morningCount}주 + 오후 ${res.afternoonCount}회 배치`); } });
+    document.getElementById('addPrayerEntryBtn').addEventListener('click', () => { const d = document.getElementById('addPrayerDateInput').value; const s = document.getElementById('addPrayerSlotInput').value; const m = document.getElementById('addPrayerMemberInput').value; if (!d || !m) return showToast('날짜와 담당자를 선택하세요.'); setPrayerMemberId(state.currentChoir, d, s, m); recordMemberPrayerHistory(state.currentChoir, m, d); saveState(); render(); showToast('배치 추가 완료'); });
     document.getElementById('prayerYearInput').addEventListener('change', render);
     document.getElementById('prayerScheduleFilterSelect').addEventListener('change', render);
     document.getElementById('exportPrayerCsvBtn').addEventListener('click', () => { const data = buildExportData('PRAYER'); const lines = [data.headers.join(','), ...data.rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))]; const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${data.fileBase}.csv`; a.click(); });
