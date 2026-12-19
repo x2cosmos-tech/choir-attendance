@@ -259,6 +259,7 @@
           <select id="prayerSlotSelect" aria-label="대표기도 회차 선택" class="px-3 py-2.5 rounded-2xl text-sm font-bold bg-slate-50 border border-slate-200 text-slate-900">
             <option value="오전">오전</option>
             <option value="오후">오후</option>
+            <option value="오후">월례회</option>
           </select>
           <button id="prayerPrevSundayBtn" type="button" class="px-3 py-2.5 rounded-2xl text-xs font-extrabold bg-amber-50 text-amber-900 border border-amber-200 active:scale-95">
             지난 주일
@@ -1102,14 +1103,14 @@
           slotKeys.forEach((slotName) => {
             if (filterSlot !== 'ALL' && slotName !== filterSlot) return;
             const m = memberMap.get(daySlots[slotName] || '');
-            rows.push([d, slotName, formatPrayerWeekNote(d, weekMap), m?.part || '-', m?.name || '미배치']);
+            rows.push([d, formatPrayerWeekNote(d, weekMap), slotName, m?.part || '-', m?.name || '미배치']);
           });
         });
         return {
           title: `${choir} ${year}년 ${rangeLabel} 대표기도 배치표`,
           subtitle: `기간: ${rangeLabel} · 회차: ${filterSlot}`,
           fileBase: `prayer-${choir}-${year}-${state.prayerRange.startMonth}-${state.prayerRange.endMonth}`,
-          headers: ['날짜', '회차', '비고', '파트', '담당자'],
+          headers: ['날짜', '회차', '구분', '파트', '담당자'],
           rows
         };
       }
@@ -1342,7 +1343,7 @@
               ? 'bg-amber-500 text-white'
               : 'bg-emerald-100 text-emerald-800';
         const optionsHtml = `<option value="">미배치</option>` + sortedMembers.map((m) => `<option value="${m.id}" ${m.id === entry.memberId ? 'selected' : ''}>${m.name} (${m.part})</option>`).join('');
-        return `<div class="${cardClass}"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5 flex-wrap"><span class="text-sm font-extrabold text-slate-900">${entry.dateKey}</span><span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${badgeClass}">${escapeHtml(entry.slotName)}</span><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">${escapeHtml(formatPrayerWeekNote(entry.dateKey, weekMap))}</span></div><button type="button" data-p-date="${entry.dateKey}" data-p-slot="${entry.slotName}" class="prayer-del-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700">삭제</button></div><select data-p-date="${entry.dateKey}" data-p-slot="${entry.slotName}" class="prayer-edit-select w-full px-3 py-2 rounded-xl text-sm font-bold bg-white border border-slate-300 text-slate-900">${optionsHtml}</select></div>`;
+        return `<div class="${cardClass}"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5 flex-wrap"><span class="text-sm font-extrabold text-slate-900">${entry.dateKey}</span><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">${escapeHtml(formatPrayerWeekNote(entry.dateKey, weekMap))}</span><span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${badgeClass}">${escapeHtml(entry.slotName)}</span></div><button type="button" data-p-date="${entry.dateKey}" data-p-slot="${entry.slotName}" class="prayer-del-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700">삭제</button></div><select data-p-date="${entry.dateKey}" data-p-slot="${entry.slotName}" class="prayer-edit-select w-full px-3 py-2 rounded-xl text-sm font-bold bg-white border border-slate-300 text-slate-900">${optionsHtml}</select></div>`;
       }).join('') : `<div class="py-8 text-center text-sm text-slate-500">선택 기간(${rangeText})에 배치된 일정이 없습니다.</div>`;
 
       document.querySelectorAll('.prayer-edit-select').forEach((sel) => sel.addEventListener('change', () => { setPrayerMemberId(state.currentChoir, sel.dataset.pDate, sel.dataset.pSlot, sel.value); saveState(); render(); showToast('배치를 수정했습니다.'); }));
