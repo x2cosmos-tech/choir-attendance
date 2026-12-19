@@ -136,6 +136,12 @@
           </div>
         </div>
 
+        <!-- 출석부 인쇄 포함 항목 체크버튼 바 -->
+        <div id="attendancePrintOptionsBar" class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+          <div class="text-xs font-extrabold text-slate-700">인쇄 포함 항목 선택</div>
+          <div id="attendancePrintCheckboxes" class="flex flex-wrap gap-2"></div>
+        </div>
+
         <div class="flex flex-wrap items-center gap-2 pt-1">
           <input id="attDateInput" type="date" aria-label="출석 날짜 선택" class="flex-1 min-w-[150px] px-3.5 py-2.5 rounded-2xl text-sm font-bold bg-slate-50 border border-slate-200 text-slate-900" />
           <button id="attPrevSundayBtn" type="button" class="px-3 py-2.5 rounded-2xl text-xs font-extrabold bg-amber-50 text-amber-900 border border-amber-200 active:scale-95">
@@ -204,7 +210,7 @@
       <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-2">
         <div>
           <div class="text-base font-extrabold text-slate-900">단원 DB 관리</div>
-          <div class="text-xs text-slate-500">일반·사례 구분과 솔리스트 여부를 분리 관리합니다.</div>
+          <div class="text-xs text-slate-500">전화·주소·은행·계좌 및 추가/삭제 열을 관리합니다.</div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" data-open-print="DB" class="open-print-btn px-3 py-2.5 rounded-2xl text-xs font-extrabold bg-slate-100 text-slate-900 border border-slate-200 active:scale-95">
@@ -216,10 +222,27 @@
         </div>
       </div>
 
+      <!-- DB 추가/삭제 가능 열 관리 카드 -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-extrabold text-slate-900">DB 열 관리 (추가·삭제)</div>
+            <div class="text-xs text-slate-500">기본: 전화번호, 주소, 은행명, 계좌번호</div>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <input id="newCustomColumnInput" type="text" placeholder="새 열 이름 (예: 생년월일, 직분)" class="flex-1 px-3.5 py-2.5 rounded-2xl text-sm border border-slate-300 bg-slate-50" />
+          <button id="addCustomColumnBtn" type="button" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-slate-900 text-white active:scale-95 shrink-0">
+            + 열 추가
+          </button>
+        </div>
+        <div id="customColumnsList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
       <div class="bg-white rounded-3xl border border-slate-200 p-4 shadow-sm space-y-3">
         <div class="text-base font-extrabold text-slate-900">파일로 일괄 업로드 (CSV / JSON)</div>
         <p class="text-xs text-slate-500 leading-relaxed">
-          <code>번호,파트,이름,연차,솔리스트여부</code> 형식의 <strong>members.csv</strong>나 앱 백업 CSV/JSON을 올릴 수 있습니다. 솔리스트여부 Y는 역할만 솔리스트로 표시하며 기존 사례/일반 구분을 덮어쓰지 않습니다.
+          <code>번호,파트,이름,연차,솔리스트여부</code> 형식의 <strong>members.csv</strong>나 앱 백업 CSV/JSON을 올릴 수 있습니다.
         </p>
         <div class="grid grid-cols-1 gap-2">
           <label class="block w-full py-3.5 rounded-2xl text-sm font-extrabold bg-indigo-600 text-white text-center cursor-pointer active:scale-[0.99]">
@@ -251,7 +274,7 @@
           <button data-db-filter="GENERAL" type="button" class="db-filter-btn py-2.5 rounded-2xl text-sm font-bold bg-slate-100 text-slate-700">일반단원</button>
           <button data-db-filter="HONORARIUM" type="button" class="db-filter-btn py-2.5 rounded-2xl text-sm font-bold bg-slate-100 text-slate-700">사례단원</button>
         </div>
-        <input id="dbSearchInput" type="search" placeholder="이름, 파트, 솔리스트, 비고 검색..." class="w-full px-4 py-3 rounded-2xl text-sm border border-slate-200 bg-slate-50" />
+        <input id="dbSearchInput" type="search" placeholder="이름, 파트, 전화, 주소, 은행, 계좌 검색..." class="w-full px-4 py-3 rounded-2xl text-sm border border-slate-200 bg-slate-50" />
         <div id="dbTableContainer" class="space-y-2"></div>
       </div>
     </section>
@@ -268,6 +291,8 @@
         <button id="closePrintActionSheetBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">닫기</button>
       </div>
 
+      <div id="printSheetOptionsSummary" class="rounded-2xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs font-bold text-slate-700"></div>
+
       <button id="actionPrintNowBtn" type="button" class="w-full py-3.5 rounded-2xl text-sm font-extrabold bg-slate-900 text-white active:scale-[0.99]">
         🖨️ 프린트 (바로 인쇄)
       </button>
@@ -283,7 +308,7 @@
     </div>
   </div>
 
-  <!-- 연간 대표기도 배치표 모달 (수정·삭제·추가 지원) -->
+  <!-- 연간 대표기도 배치표 모달 -->
   <div id="prayerScheduleModalBackdrop" class="hidden fixed inset-0 z-50 bg-slate-950/50 flex items-end justify-center">
     <div class="w-full max-w-xl bg-white rounded-t-3xl p-4 sm:p-5 space-y-3 safe-bottom shadow-2xl max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between gap-2">
@@ -312,7 +337,6 @@
         </button>
       </div>
 
-      <!-- 배치표에 직접 일정 추가 -->
       <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
         <div class="text-xs font-extrabold text-slate-800">+ 배치 일정 추가</div>
         <div class="grid grid-cols-3 gap-1.5">
@@ -382,12 +406,16 @@
           </label>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">연락처</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">전화번호</label>
           <input id="memberPhoneInput" type="tel" placeholder="010-0000-0000" class="w-full px-3 py-2.5 rounded-2xl text-sm border border-slate-300" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">사례비(원)</label>
           <input id="memberFeeInput" type="number" min="0" step="1000" value="0" class="w-full px-3 py-2.5 rounded-2xl text-sm border border-slate-300" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-xs font-bold text-slate-700 mb-1">주소</label>
+          <input id="memberAddressInput" type="text" placeholder="도로명/지번 주소 입력" class="w-full px-3 py-2.5 rounded-2xl text-sm border border-slate-300" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">은행명</label>
@@ -401,6 +429,7 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">비고(연차·번호 등)</label>
           <input id="memberNoteInput" type="text" placeholder="예: NO.1 · 18년차" class="w-full px-3 py-2.5 rounded-2xl text-sm border border-slate-300" />
         </div>
+        <div id="memberCustomFieldsContainer" class="col-span-2 grid grid-cols-2 gap-2.5"></div>
       </div>
       <button type="submit" class="w-full py-3.5 rounded-2xl text-sm font-extrabold bg-indigo-600 text-white active:scale-[0.99]">
         저장하기
@@ -534,6 +563,11 @@
         selectedSession: '오전',
         customSessionsByDate: {},
         prayerAssignments: {},
+        customColumns: [],
+        printOptions: {
+          GENERAL: { phone: true, address: true },
+          HONORARIUM: { phone: true, address: true, bank: true, account: true }
+        },
         partFilter: 'ALL',
         dbFilter: 'ALL',
         dbSearch: '',
@@ -555,6 +589,19 @@
           selectedSession: parsed.selectedSession || '오전',
           customSessionsByDate: parsed.customSessionsByDate && typeof parsed.customSessionsByDate === 'object' ? parsed.customSessionsByDate : {},
           prayerAssignments: parsed.prayerAssignments && typeof parsed.prayerAssignments === 'object' ? parsed.prayerAssignments : {},
+          customColumns: Array.isArray(parsed.customColumns) ? parsed.customColumns.map(String).filter(Boolean) : [],
+          printOptions: {
+            GENERAL: {
+              phone: parsed.printOptions?.GENERAL?.phone ?? true,
+              address: parsed.printOptions?.GENERAL?.address ?? true
+            },
+            HONORARIUM: {
+              phone: parsed.printOptions?.HONORARIUM?.phone ?? true,
+              address: parsed.printOptions?.HONORARIUM?.address ?? true,
+              bank: parsed.printOptions?.HONORARIUM?.bank ?? true,
+              account: parsed.printOptions?.HONORARIUM?.account ?? true
+            }
+          },
           attendance: normalizeAttendanceMap(parsed.attendance),
           members: Array.isArray(parsed.members) ? parsed.members : []
         };
@@ -703,12 +750,14 @@
           part,
           name,
           phone: raw.phone ?? prev?.phone ?? '',
+          address: raw.address ?? prev?.address ?? '',
           category: nextCategory,
           role: nextRole,
           fee: Number(raw.fee ?? prev?.fee ?? 0),
           bank: raw.bank ?? prev?.bank ?? '',
           account: raw.account ?? prev?.account ?? '',
-          note: nextNote
+          note: nextNote,
+          extraFields: { ...(prev?.extraFields || {}), ...(raw.extraFields || {}) }
         };
 
         if (prev) {
@@ -783,6 +832,12 @@
           };
         }
 
+        const extraFields = {};
+        state.customColumns.forEach((colName, idx) => {
+          const val = cols[11 + idx];
+          if (val !== undefined) extraFields[colName] = val;
+        });
+
         return {
           choir: cols[0] || state.currentChoir,
           part: cols[1] || '기타',
@@ -793,12 +848,28 @@
           fee: Number(cols[6] || 0),
           bank: cols[7] || '',
           account: cols[8] || '',
-          note: cols[9] || ''
+          note: cols[9] || '',
+          address: cols[10] || '',
+          extraFields
         };
       }).filter((r) => r.name);
     }
 
-    // 인쇄·엑셀·JPG·PDF 시트 데이터 생성
+    function getAttendancePrintOptions(memberType) {
+      if (memberType === 'HONORARIUM') {
+        return {
+          phone: Boolean(state.printOptions?.HONORARIUM?.phone),
+          address: Boolean(state.printOptions?.HONORARIUM?.address),
+          bank: Boolean(state.printOptions?.HONORARIUM?.bank),
+          account: Boolean(state.printOptions?.HONORARIUM?.account)
+        };
+      }
+      return {
+        phone: Boolean(state.printOptions?.GENERAL?.phone),
+        address: Boolean(state.printOptions?.GENERAL?.address)
+      };
+    }
+
     function buildExportData(scope) {
       const choir = state.currentChoir;
       const choirMembers = getSortedChoirMembers(choir);
@@ -815,22 +886,40 @@
         const prayerId = getPrayerMemberId(choir, dateKey, activeSlot);
         const prayerMember = choirMembers.find((m) => m.id === prayerId);
 
+        const headers = ['파트', '이름', '구분', '출석여부'];
+        const opts = getAttendancePrintOptions(state.activeMemberType);
+        if (opts.phone) headers.push('전화번호');
+        if (opts.address) headers.push('주소');
+        if (!isGeneralTab && opts.bank) headers.push('은행명');
+        if (!isGeneralTab && opts.account) headers.push('계좌번호');
+        headers.push('당일회차');
+
+        const optionLabels = [];
+        if (opts.phone) optionLabels.push('전화');
+        if (opts.address) optionLabels.push('주소');
+        if (!isGeneralTab && opts.bank) optionLabels.push('은행명');
+        if (!isGeneralTab && opts.account) optionLabels.push('계좌번호');
+
         return {
           title: `${choir} ${isGeneralTab ? '일반단원(사례포함)' : '사례단원'} 출석부`,
-          subtitle: `${dateKey} · ${activeSlot} · 대표기도: ${prayerMember ? prayerMember.name + ' (' + prayerMember.part + ')' : '미지정'}`,
+          subtitle: `${dateKey} · ${activeSlot} · 대표기도: ${prayerMember ? prayerMember.name + ' (' + prayerMember.part + ')' : '미지정'}${optionLabels.length ? ' · 포함: ' + optionLabels.join(', ') : ''}`,
           fileBase: `attendance-${choir}-${dateKey}-${activeSlot}`,
-          headers: ['파트', '이름', '구분', '솔리스트', '출석여부', '당일회차'],
+          headers,
           rows: list.map((m) => {
             const checked = Boolean(state.attendance[dateKey]?.[activeSlot]?.[m.id]);
             const dayChecks = slots.filter((s) => Boolean(state.attendance[dateKey]?.[s]?.[m.id])).join('·');
-            return [
+            const row = [
               m.part,
               m.name,
               m.category === 'HONORARIUM' ? '사례' : '일반',
-              isSoloistMember(m) ? '솔리스트' : '-',
-              checked ? '출석(O)' : '미체크',
-              dayChecks || '-'
+              checked ? '출석(O)' : '미체크'
             ];
+            if (opts.phone) row.push(m.phone || '-');
+            if (opts.address) row.push(m.address || '-');
+            if (!isGeneralTab && opts.bank) row.push(m.bank || '-');
+            if (!isGeneralTab && opts.account) row.push(m.account || '-');
+            row.push(dayChecks || '-');
+            return row;
           })
         };
       }
@@ -882,19 +971,23 @@
         const q = state.dbSearch.trim().toLowerCase();
         const rows = choirMembers
           .filter((m) => state.dbFilter === 'ALL' || m.category === state.dbFilter)
-          .filter((m) => !q || [m.name, m.part, m.role, m.note, m.phone, m.bank].some((v) => String(v || '').toLowerCase().includes(q)));
+          .filter((m) => !q || [m.name, m.part, m.role, m.note, m.phone, m.address, m.bank, m.account, ...state.customColumns.map((c) => m.extraFields?.[c] || '')].some((v) => String(v || '').toLowerCase().includes(q)));
+        const headers = ['파트', '이름', '구분', '직책', '전화번호', '주소', '은행명', '계좌번호', ...state.customColumns, '비고'];
         return {
           title: `${choir} 단원 명단 DB`,
           subtitle: `필터: ${state.dbFilter} · ${rows.length}명`,
           fileBase: `members-${choir}-${dateKey}`,
-          headers: ['파트', '이름', '구분', '직책', '솔리스트', '연락처', '비고'],
+          headers,
           rows: rows.map((m) => [
             m.part,
             m.name,
             m.category === 'HONORARIUM' ? '사례' : '일반',
             m.role || '-',
-            isSoloistMember(m) ? '솔리스트' : '-',
             m.phone || '-',
+            m.address || '-',
+            m.bank || '-',
+            m.account || '-',
+            ...state.customColumns.map((c) => m.extraFields?.[c] || '-'),
             m.note || '-'
           ])
         };
@@ -958,7 +1051,7 @@
     function exportAsJpg(data) {
       const colCount = Math.max(data.headers.length, 1);
       const rowCount = data.rows.length + 1;
-      const colWidth = Math.max(120, Math.floor(1160 / colCount));
+      const colWidth = Math.max(115, Math.floor(1240 / colCount));
       const width = colWidth * colCount + 80;
       const height = 130 + rowCount * 36 + 40;
 
@@ -985,7 +1078,7 @@
 
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 1;
-      ctx.font = 'bold 15px sans-serif';
+      ctx.font = 'bold 14px sans-serif';
       ctx.fillStyle = '#0f172a';
       data.headers.forEach((h, i) => {
         const x = 40 + i * colWidth;
@@ -993,7 +1086,7 @@
         ctx.fillText(String(h), x + 8, startY + 23);
       });
 
-      ctx.font = '15px sans-serif';
+      ctx.font = '14px sans-serif';
       data.rows.forEach((row, rIdx) => {
         const y = startY + (rIdx + 1) * 36;
         row.forEach((cell, cIdx) => {
@@ -1037,11 +1130,11 @@
     }
 
     function exportCsvBackup() {
-      const header = ['찬양대', '파트', '이름', '구분', '분류', '연락처', '사례비', '은행', '계좌', '비고'];
+      const header = ['찬양대', '파트', '이름', '구분', '분류', '연락처', '사례비', '은행', '계좌', '비고', '주소', ...state.customColumns];
       const lines = [
         header.join(','),
         ...state.members.map((m) =>
-          [m.choir, m.part, m.name, m.category, m.role, m.phone, m.fee, m.bank, m.account, m.note]
+          [m.choir, m.part, m.name, m.category, m.role, m.phone, m.fee, m.bank, m.account, m.note, m.address || '', ...state.customColumns.map((c) => m.extraFields?.[c] || '')]
             .map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`)
             .join(',')
         )
@@ -1073,6 +1166,22 @@
       showToast('CSV 양식을 내려받았습니다.');
     }
 
+    function renderCustomFieldsInMemberModal(member) {
+      const container = document.getElementById('memberCustomFieldsContainer');
+      if (!state.customColumns.length) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = state.customColumns.map((colName) => {
+        const val = member?.extraFields?.[colName] || '';
+        return `
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">${escapeHtml(colName)}</label>
+            <input type="text" data-custom-col="${escapeHtml(colName)}" value="${escapeHtml(val)}" placeholder="${escapeHtml(colName)} 입력" class="member-custom-input w-full px-3 py-2.5 rounded-2xl text-sm border border-slate-300" />
+          </div>`;
+      }).join('');
+    }
+
     function openMemberModal(member) {
       const isEdit = Boolean(member);
       document.getElementById('memberModalTitle').textContent = isEdit ? '단원 수정' : '단원 추가';
@@ -1084,11 +1193,84 @@
       document.getElementById('memberRoleInput').value = member?.role || '단원';
       document.getElementById('memberSoloistInput').checked = isSoloistMember(member);
       document.getElementById('memberPhoneInput').value = member?.phone || '';
+      document.getElementById('memberAddressInput').value = member?.address || '';
       document.getElementById('memberFeeInput').value = Number(member?.fee || 0);
       document.getElementById('memberBankInput').value = member?.bank || '';
       document.getElementById('memberAccountInput').value = member?.account || '';
       document.getElementById('memberNoteInput').value = member?.note || '';
+      renderCustomFieldsInMemberModal(member);
       memberModal.classList.remove('hidden');
+    }
+
+    function renderAttendancePrintCheckboxes() {
+      const box = document.getElementById('attendancePrintCheckboxes');
+      if (!box) return;
+      const isGeneralTab = state.activeMemberType === 'GENERAL';
+      const opts = getAttendancePrintOptions(state.activeMemberType);
+
+      if (isGeneralTab) {
+        box.innerHTML = `
+          <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800 cursor-pointer">
+            <input type="checkbox" data-print-opt="GENERAL:phone" ${opts.phone ? 'checked' : ''} class="print-opt-checkbox accent-indigo-600" />
+            전화번호
+          </label>
+          <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800 cursor-pointer">
+            <input type="checkbox" data-print-opt="GENERAL:address" ${opts.address ? 'checked' : ''} class="print-opt-checkbox accent-indigo-600" />
+            주소
+          </label>`;
+      } else {
+        box.innerHTML = `
+          <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800 cursor-pointer">
+            <input type="checkbox" data-print-opt="HONORARIUM:phone" ${opts.phone ? 'checked' : ''} class="print-opt-checkbox accent-amber-600" />
+            전화번호
+          </label>
+          <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800 cursor-pointer">
+            <input type="checkbox" data-print-opt="HONORARIUM:address" ${opts.address ? 'checked' : ''} class="print-opt-checkbox accent-amber-600" />
+            주소
+          </label>
+          <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800 cursor-pointer">
+            <input type="checkbox" data-print-opt="HONORARIUM:bank" ${opts.bank ? 'checked' : ''} class="print-opt-checkbox accent-amber-600" />
+            은행명
+          </label>
+          <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-800 cursor-pointer">
+            <input type="checkbox" data-print-opt="HONORARIUM:account" ${opts.account ? 'checked' : ''} class="print-opt-checkbox accent-amber-600" />
+            계좌번호
+          </label>`;
+      }
+
+      document.querySelectorAll('.print-opt-checkbox').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const [group, key] = cb.dataset.printOpt.split(':');
+          state.printOptions[group] = state.printOptions[group] || {};
+          state.printOptions[group][key] = cb.checked;
+          saveState();
+        });
+      });
+    }
+
+    function renderCustomColumnsManager() {
+      const listEl = document.getElementById('customColumnsList');
+      if (!listEl) return;
+      if (!state.customColumns.length) {
+        listEl.innerHTML = `<span class="text-xs text-slate-400">추가된 열이 없습니다.</span>`;
+        return;
+      }
+      listEl.innerHTML = state.customColumns.map((colName) => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-900 border border-indigo-200 text-xs font-extrabold">
+          ${escapeHtml(colName)}
+          <button type="button" data-del-col="${escapeHtml(colName)}" class="del-col-btn text-rose-600 font-black">×</button>
+        </span>`).join('');
+
+      document.querySelectorAll('.del-col-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const colName = btn.dataset.delCol;
+          if (!confirm(`'${colName}' 열을 삭제할까요?`)) return;
+          state.customColumns = state.customColumns.filter((c) => c !== colName);
+          saveState();
+          render();
+          showToast(`'${colName}' 열을 삭제했습니다.`);
+        });
+      });
     }
 
     function renderPrayerScheduleModal() {
@@ -1212,6 +1394,8 @@
         : '명단 없음 · CSV/JSON 업로드 필요';
 
       if (state.currentView === 'ATTENDANCE') {
+        renderAttendancePrintCheckboxes();
+
         const dateKey = state.selectedDate || formatLocalDate(new Date());
         document.getElementById('attDateInput').value = dateKey;
 
@@ -1274,7 +1458,7 @@
                       ${soloBadge}
                       ${isPrayer ? '<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">대표기도</span>' : ''}
                     </div>
-                    <div class="text-xs text-slate-500">${m.part} · ${m.role}${m.note ? ' · ' + m.note : ''}${dayChecks.length ? ' · 당일 ' + dayChecks.join('·') : ''}</div>
+                    <div class="text-xs text-slate-500">${m.part} · ${m.role}${m.phone ? ' · ' + m.phone : ''}${m.address ? ' · ' + m.address : ''}${dayChecks.length ? ' · 당일 ' + dayChecks.join('·') : ''}</div>
                   </div>
                   <span class="px-3.5 py-1.5 rounded-xl text-sm font-extrabold ${checked ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'}">${checked ? `${activeSlot} O` : '미체크'}</span>
                 </button>`;
@@ -1292,16 +1476,24 @@
       }
 
       if (state.currentView === 'DB') {
+        renderCustomColumnsManager();
+
         const q = state.dbSearch.trim().toLowerCase();
         const rows = sortedChoirMembers
           .filter((m) => state.dbFilter === 'ALL' || m.category === state.dbFilter)
-          .filter((m) => !q || [m.name, m.part, m.role, m.note, m.phone, m.bank, isSoloistMember(m) ? '솔리스트' : ''].some((v) => String(v || '').toLowerCase().includes(q)));
+          .filter((m) => !q || [m.name, m.part, m.role, m.note, m.phone, m.address, m.bank, m.account, ...state.customColumns.map((c) => m.extraFields?.[c] || ''), isSoloistMember(m) ? '솔리스트' : ''].some((v) => String(v || '').toLowerCase().includes(q)));
         document.getElementById('dbTableContainer').innerHTML = rows.length
           ? rows.map((m) => {
               const isHonorarium = m.category === 'HONORARIUM';
               const soloBadge = isSoloistMember(m) ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">솔리스트</span>' : '';
+              const extraParts = [
+                m.phone ? `📞 ${m.phone}` : '',
+                m.address ? `📍 ${m.address}` : '',
+                (m.bank || m.account) ? `🏦 ${m.bank || ''} ${m.account || ''}`.trim() : '',
+                ...state.customColumns.filter((c) => m.extraFields?.[c]).map((c) => `${c}: ${m.extraFields[c]}`)
+              ].filter(Boolean);
               return `
-                <div class="flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="flex items-start justify-between gap-2 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200">
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="text-base font-extrabold text-slate-900 truncate">${m.name}</span>
@@ -1309,6 +1501,7 @@
                       ${soloBadge}
                     </div>
                     <div class="text-xs text-slate-500 truncate">${m.part} · ${m.role}${m.note ? ' · ' + m.note : ''}</div>
+                    ${extraParts.length ? `<div class="text-[11px] text-slate-600 mt-1 break-all">${escapeHtml(extraParts.join(' · '))}</div>` : ''}
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
                     <button type="button" data-edit-id="${m.id}" class="edit-member-btn text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800">수정</button>
@@ -1395,6 +1588,7 @@
         const data = buildExportData(pendingPrintScope);
         document.getElementById('printSheetModalTitle').textContent = `🖨️ ${data.title}`;
         document.getElementById('printSheetModalDesc').textContent = data.subtitle;
+        document.getElementById('printSheetOptionsSummary').textContent = `포함 열: ${data.headers.join(' · ')}`;
         printActionSheet.classList.remove('hidden');
       });
     });
@@ -1427,6 +1621,18 @@
       const data = buildExportData(pendingPrintScope);
       exportAsJpg(data);
       printActionSheet.classList.add('hidden');
+    });
+
+    document.getElementById('addCustomColumnBtn').addEventListener('click', () => {
+      const input = document.getElementById('newCustomColumnInput');
+      const colName = String(input.value || '').trim();
+      if (!colName) return showToast('추가할 열 이름을 입력하세요.');
+      if (state.customColumns.includes(colName)) return showToast('이미 존재하는 열 이름입니다.');
+      state.customColumns.push(colName);
+      input.value = '';
+      saveState();
+      render();
+      showToast(`'${colName}' 열을 추가했습니다.`);
     });
 
     document.getElementById('openBackupSheetBtn').addEventListener('click', () => backupSheet.classList.remove('hidden'));
@@ -1550,6 +1756,12 @@
         role = role.replace(/\s*·?\s*솔리스트/g, '').trim() || '단원';
       }
 
+      const extraFields = {};
+      document.querySelectorAll('.member-custom-input').forEach((inp) => {
+        const colName = inp.dataset.customCol;
+        if (colName) extraFields[colName] = inp.value.trim();
+      });
+
       const payload = {
         choir: document.getElementById('memberChoirInput').value,
         part: normalizePart(document.getElementById('memberPartInput').value),
@@ -1557,14 +1769,16 @@
         category: document.getElementById('memberCategoryInput').value,
         role,
         phone: document.getElementById('memberPhoneInput').value.trim(),
+        address: document.getElementById('memberAddressInput').value.trim(),
         fee: Number(document.getElementById('memberFeeInput').value || 0),
         bank: document.getElementById('memberBankInput').value.trim(),
         account: document.getElementById('memberAccountInput').value.trim(),
-        note: document.getElementById('memberNoteInput').value.trim()
+        note: document.getElementById('memberNoteInput').value.trim(),
+        extraFields
       };
 
       if (editId) {
-        state.members = state.members.map((m) => (m.id === editId ? { ...m, ...payload } : m));
+        state.members = state.members.map((m) => (m.id === editId ? { ...m, ...payload, extraFields: { ...(m.extraFields || {}), ...extraFields } } : m));
         showToast(`${name} 단원 정보를 수정했습니다.`);
       } else {
         state.members.push({ id: `m-${Date.now()}`, ...payload });
@@ -1627,6 +1841,19 @@
               ...parsed.state,
               customSessionsByDate: parsed.state.customSessionsByDate && typeof parsed.state.customSessionsByDate === 'object' ? parsed.state.customSessionsByDate : {},
               prayerAssignments: parsed.state.prayerAssignments && typeof parsed.state.prayerAssignments === 'object' ? parsed.state.prayerAssignments : {},
+              customColumns: Array.isArray(parsed.state.customColumns) ? parsed.state.customColumns : [],
+              printOptions: {
+                GENERAL: {
+                  phone: parsed.state.printOptions?.GENERAL?.phone ?? true,
+                  address: parsed.state.printOptions?.GENERAL?.address ?? true
+                },
+                HONORARIUM: {
+                  phone: parsed.state.printOptions?.HONORARIUM?.phone ?? true,
+                  address: parsed.state.printOptions?.HONORARIUM?.address ?? true,
+                  bank: parsed.state.printOptions?.HONORARIUM?.bank ?? true,
+                  account: parsed.state.printOptions?.HONORARIUM?.account ?? true
+                }
+              },
               attendance: normalizeAttendanceMap(parsed.state.attendance)
             };
           } else if (Array.isArray(parsed)) {
