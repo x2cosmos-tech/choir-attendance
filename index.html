@@ -89,7 +89,7 @@
         <p class="text-sm text-slate-600 leading-relaxed">상단 <strong>백업·업로드</strong>에서 <code>members.csv</code> 또는 <code>.json</code> 파일을 올려 명단을 등록하고, 출석부에서 <strong>오전·오후·추가 회차</strong> 및 <strong>연간 대표기도</strong>를 관리할 수 있습니다.</p>
         <div class="grid grid-cols-2 gap-2.5 pt-1">
           <div class="rounded-2xl bg-indigo-50 px-4 py-3">
-            <div class="text-xs font-semibold text-indigo-700">일반단원</div>
+            <div class="text-xs font-semibold text-indigo-700">일반단원(사례포함)</div>
             <div id="mainGeneralCountBadge" class="text-xl font-extrabold text-indigo-950 mt-0.5">0명</div>
           </div>
           <div class="rounded-2xl bg-amber-50 px-4 py-3">
@@ -101,7 +101,7 @@
 
       <button id="openGeneralBtn" type="button" class="w-full text-left bg-white rounded-3xl border border-slate-200 p-5 shadow-sm active:scale-[0.99] flex items-center justify-between">
         <div>
-          <div class="text-xs font-bold text-indigo-600">일반단원 출석부</div>
+          <div class="text-xs font-bold text-indigo-600">일반단원 출석부 (사례단원 포함)</div>
           <div class="text-lg font-extrabold text-slate-900 mt-1">일반단원 체크하기</div>
         </div>
         <span class="text-2xl text-indigo-600 font-bold">›</span>
@@ -109,7 +109,7 @@
 
       <button id="openHonorariumBtn" type="button" class="w-full text-left bg-white rounded-3xl border border-slate-200 p-5 shadow-sm active:scale-[0.99] flex items-center justify-between">
         <div>
-          <div class="text-xs font-bold text-amber-700">사례단원 출석부</div>
+          <div class="text-xs font-bold text-amber-700">사례단원 출석부 (일반과 출결 연동)</div>
           <div class="text-lg font-extrabold text-slate-900 mt-1">사례단원 체크하기</div>
         </div>
         <span class="text-2xl text-amber-700 font-bold">›</span>
@@ -841,10 +841,10 @@
       const honorariumCount = choirMembers.filter((m) => m.category === 'HONORARIUM').length;
       document.getElementById('choirHeaderTitle').textContent = state.currentChoir;
       document.getElementById('mainWelcomeTitle').textContent = `${state.currentChoir} 성가대`;
-      document.getElementById('mainGeneralCountBadge').textContent = `${generalCount}명`;
+      document.getElementById('mainGeneralCountBadge').textContent = `${choirMembers.length}명`;
       document.getElementById('mainHonorariumCountBadge').textContent = `${honorariumCount}명`;
       document.getElementById('statusSummaryLabel').textContent = choirMembers.length
-        ? `${state.currentChoir} 등록 ${choirMembers.length}명`
+        ? `${state.currentChoir} 등록 ${choirMembers.length}명 (일반 ${generalCount} · 사례 ${honorariumCount})`
         : '명단 없음 · CSV/JSON 업로드 필요';
 
       if (state.currentView === 'ATTENDANCE') {
@@ -855,8 +855,10 @@
         if (!slots.includes(state.selectedSession)) state.selectedSession = slots[0] || '오전';
         const activeSlot = state.selectedSession;
 
+        // 일반단원 탭에서는 사례단원도 함께 표시하고, 사례단원 탭에서는 사례단원만 표시
+        const isGeneralTab = state.activeMemberType === 'GENERAL';
         const list = choirMembers
-          .filter((m) => m.category === state.activeMemberType)
+          .filter((m) => isGeneralTab || m.category === 'HONORARIUM')
           .filter((m) => state.partFilter === 'ALL' || m.part === state.partFilter);
 
         const slotMap = ensureSlotMap(dateKey, activeSlot);
@@ -880,7 +882,6 @@
           });
         });
 
-        // 대표기도 셀렉트 동기화 (파트 무관 가나다순)
         const currentPrayerId = getPrayerMemberId(state.currentChoir, dateKey, activeSlot);
         const prayerSelect = document.getElementById('prayerMemberSelect');
         prayerSelect.innerHTML = `<option value="">미지정</option>` + sortedChoirMembers
@@ -889,7 +890,9 @@
         prayerSelect.value = currentPrayerId;
         document.getElementById('prayerSlotCaption').textContent = `${dateKey} · ${activeSlot} 기준 (가나다순 ${sortedChoirMembers.length}명)`;
 
-        document.getElementById('attendanceHeading').textContent = `${state.activeMemberType === 'GENERAL' ? '일반단원' : '사례단원'} (${list.length}명)`;
+        document.getElementById('attendanceHeading').textContent = isGeneralTab
+          ? `일반단원·사례포함 (${list.length}명)`
+          : `사례단원 (${list.length}명)`;
         document.getElementById('attendanceSummaryLabel').textContent = `${dateKey} · ${activeSlot} 출석 ${checkedCount} / ${list.length}명`;
 
         document.getElementById('attendanceContentArea').innerHTML = list.length
@@ -897,11 +900,13 @@
               const checked = Boolean(slotMap[m.id]);
               const dayChecks = slots.filter((s) => Boolean(state.attendance[dateKey]?.[s]?.[m.id]));
               const isPrayer = currentPrayerId === m.id;
+              const isHonorarium = m.category === 'HONORARIUM';
               return `
                 <button type="button" data-att-id="${m.id}" class="att-row-btn w-full flex items-center justify-between px-4 py-3.5 rounded-2xl border ${checked ? 'bg-indigo-50 border-indigo-200' : 'bg-white border-slate-200'}">
                   <div class="text-left">
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="text-base font-extrabold text-slate-900">${m.name}</span>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isHonorarium ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'}">${isHonorarium ? '사례' : '일반'}</span>
                       ${isPrayer ? '<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">대표기도</span>' : ''}
                     </div>
                     <div class="text-xs text-slate-500">${m.part} · ${m.role}${dayChecks.length ? ' · 당일 ' + dayChecks.join('·') : ''}</div>
